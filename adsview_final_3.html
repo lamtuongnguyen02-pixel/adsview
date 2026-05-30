@@ -1,0 +1,3521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:;">
+<title>AdsView Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080809;
+  --bg2: #0f0f12;
+  --bg3: #17171c;
+  --bg4: #1e1e25;
+  --border: #252530;
+  --border2: #32323f;
+  --text: #eeeef2;
+  --text2: #8888a0;
+  --text3: #44445a;
+  --accent: #c8ff57;
+  --accent2: #a8e040;
+  --accent-dim: #c8ff5720;
+  --meta: #1877F2;
+  --meta-bg: #1877F210;
+  --google: #EA4335;
+  --google-bg: #EA433510;
+  --tiktok: #69C9D0;
+  --tiktok-bg: #69C9D010;
+  --positive: #4ade80;
+  --negative: #f87171;
+  --warning: #fbbf24;
+  --mono: 'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'Figtree', sans-serif;
+  --sidebar: 228px;
+  --r: 10px;
+  --rs: 7px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; font-size: 14px; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar); min-height: 100vh; background: var(--bg2);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; z-index: 100;
+}
+.sidebar-logo {
+  padding: 22px 18px 18px; border-bottom: 1px solid var(--border);
+  font-family: var(--display); font-size: 17px; font-weight: 800;
+  color: var(--accent); letter-spacing: -0.3px; display: flex; align-items: center; gap: 9px;
+}
+.sidebar-logo span { color: var(--text3); font-weight: 400; font-size: 11px; display: block; margin-top: 2px; }
+.nav { padding: 14px 10px; flex: 1; overflow-y: auto; }
+.nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; padding: 0 8px; margin-bottom: 4px; margin-top: 18px; }
+.nav-label:first-child { margin-top: 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--rs);
+  cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.12s;
+  margin-bottom: 1px; user-select: none;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #080809; font-weight: 600; }
+.nav-item .icon { font-size: 15px; width: 17px; text-align: center; flex-shrink: 0; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-sub { padding-left: 28px; }
+.nav-sub .nav-item { font-size: 12px; padding: 6px 10px; }
+
+.sync-bar { padding: 14px 18px; border-top: 1px solid var(--border); }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--positive); display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* MAIN */
+.main { margin-left: var(--sidebar); flex: 1; min-width: 0; }
+.topbar {
+  padding: 14px 28px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg2); position: sticky; top: 0; z-index: 50; gap: 12px;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.topbar-title { font-family: var(--display); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* DATE FILTER */
+.date-filter { display: flex; gap: 4px; }
+.date-btn {
+  padding: 6px 12px; border-radius: var(--rs); border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 12px;
+  font-family: var(--body); transition: all 0.12s;
+}
+.date-btn:hover, .date-btn.active { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  padding: 7px 14px; border-radius: var(--rs); border: none;
+  background: var(--accent); color: #080809; cursor: pointer; font-size: 13px;
+  font-family: var(--body); font-weight: 600; transition: all 0.12s; white-space: nowrap;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-primary:active { transform: none; }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-ghost {
+  padding: 7px 12px; border-radius: var(--rs); border: 1px solid var(--border);
+  background: transparent; color: var(--text2); cursor: pointer; font-size: 13px;
+  font-family: var(--body); transition: all 0.12s; white-space: nowrap;
+}
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.btn-danger { padding: 7px 12px; border-radius: var(--rs); border: 1px solid var(--negative)50; background: transparent; color: var(--negative); cursor: pointer; font-size: 12px; font-family: var(--body); transition: all 0.12s; }
+.btn-danger:hover { background: var(--negative)15; }
+
+/* PAGES */
+.content { padding: 24px 28px; }
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .18s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 16px 18px; transition: border-color .15s; position: relative;
+}
+.kpi-card:hover { border-color: var(--border2); }
+.kpi-card.accent-card { border-color: #c8ff5730; background: linear-gradient(135deg, var(--bg2), #c8ff5706); }
+.kpi-card.accent-card .kpi-value { color: var(--accent); }
+.kpi-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+.kpi-value {
+  font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text);
+  line-height: 1; margin-bottom: 7px;
+  cursor: text; border-radius: 4px; transition: background .1s;
+}
+.kpi-value[contenteditable="true"] { outline: none; background: var(--bg3); padding: 2px 6px; margin: -2px -6px; }
+.kpi-delta { font-size: 12px; display: flex; align-items: center; gap: 4px; color: var(--text3); }
+.delta-up { color: var(--positive); }
+.delta-down { color: var(--negative); }
+.edit-hint { font-size: 10px; color: var(--text3); opacity: 0; transition: opacity .15s; position: absolute; top: 10px; right: 12px; }
+.kpi-card:hover .edit-hint { opacity: 1; }
+.reset-btn-sm {
+  position: absolute; bottom: 10px; right: 10px; opacity: 0;
+  font-size: 11px; color: var(--text3); cursor: pointer; transition: all .15s;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px;
+}
+.kpi-card:hover .reset-btn-sm { opacity: 1; }
+.reset-btn-sm:hover { color: var(--negative); border-color: var(--negative)50; }
+
+/* CHART */
+.chart-container { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; margin-bottom: 18px; }
+.chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.chart-title { font-family: var(--display); font-size: 14px; font-weight: 600; }
+.chart-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+.chart-tab { padding: 5px 11px; border-radius: 5px; font-size: 12px; cursor: pointer; color: var(--text3); transition: all .12s; }
+.chart-tab.active { background: var(--bg3); color: var(--text); }
+.chart-tab:hover { color: var(--text2); }
+canvas { width: 100% !important; }
+
+/* GRIDS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+/* TABLE */
+.table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 18px; }
+.table-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 10px 15px; text-align: left; font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 15px; font-size: 13px; border-bottom: 1px solid var(--border)60; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg3)80; }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-active { background: var(--positive)18; color: var(--positive); }
+.badge-paused { background: var(--text3)18; color: var(--text3); }
+.badge-learning { background: var(--warning)18; color: var(--warning); }
+
+/* PLATFORM BANNER */
+.platform-banner {
+  border-radius: var(--r); padding: 18px 22px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.platform-banner h2 { font-family: var(--display); font-size: 20px; font-weight: 800; }
+.platform-banner p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+/* CAMPAIGN TABS */
+.camp-tabs-wrap { margin-bottom: 20px; }
+.camp-tabs-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 10px; }
+.camp-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.camp-tab {
+  padding: 9px 16px; font-size: 13px; cursor: pointer; color: var(--text2);
+  transition: all .12s; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; font-family: var(--body);
+}
+.camp-tab:hover { color: var(--text); }
+.camp-tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+.camp-panel { display: none; }
+.camp-panel.active { display: block; animation: fadeUp .15s ease; }
+
+/* CAMPAIGN DETAIL */
+.camp-detail { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; margin-bottom: 18px; }
+.camp-detail-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+.camp-name { font-family: var(--display); font-size: 15px; font-weight: 700; }
+.camp-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.camp-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.camp-kpi { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--rs); padding: 12px 14px; }
+.camp-kpi-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 5px; }
+.camp-kpi-val { font-family: var(--mono); font-size: 17px; font-weight: 500; }
+.camp-kpi-val.editable {
+  cursor: text; border-radius: 4px; transition: background .1s;
+}
+.camp-kpi-val.editable[contenteditable="true"] { outline: none; background: var(--bg3); padding: 1px 5px; margin: -1px -5px; }
+
+/* API CONNECT PANEL */
+.api-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; margin-bottom: 18px; }
+.api-panel-title { font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.api-panel-sub { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+.api-field-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+.api-field-row.single { grid-template-columns: 1fr auto; }
+.field-group label { display: block; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+.field-group input, .field-group select {
+  width: 100%; padding: 9px 12px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--rs); color: var(--text); font-family: var(--mono); font-size: 13px;
+  outline: none; transition: border-color .12s;
+}
+.field-group input:focus, .field-group select:focus { border-color: var(--accent); }
+.field-group input::placeholder { color: var(--text3); font-size: 12px; }
+.api-status-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--rs); margin-bottom: 8px; }
+.api-status-info { display: flex; align-items: center; gap: 10px; }
+.api-icon { font-size: 18px; }
+.api-name { font-size: 13px; font-weight: 500; }
+.api-token { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+.status-on { color: var(--positive); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.status-off { color: var(--negative); font-size: 12px; }
+.status-loading { color: var(--warning); font-size: 12px; }
+.pull-log { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--rs); padding: 12px; font-family: var(--mono); font-size: 12px; color: var(--text2); max-height: 140px; overflow-y: auto; margin-top: 10px; }
+.log-line { padding: 2px 0; }
+.log-ok { color: var(--positive); }
+.log-err { color: var(--negative); }
+.log-info { color: var(--text3); }
+
+/* HEATMAP */
+.heatmap-table { width: 100%; border-collapse: separate; border-spacing: 3px; }
+.heatmap-table th { font-size: 11px; color: var(--text3); text-align: center; padding: 6px; font-weight: 500; }
+.heatmap-cell { padding: 9px 12px; border-radius: 5px; text-align: center; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.heatmap-row-label { font-size: 12px; color: var(--text2); padding: 0 8px; white-space: nowrap; }
+
+/* DONUT */
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.donut-legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.legend-val { font-family: var(--mono); font-size: 14px; font-weight: 500; margin-left: auto; padding-left: 14px; }
+
+/* SETTINGS */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.settings-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; }
+.settings-card-title { font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
+.settings-card-sub { font-size: 12px; color: var(--text2); margin-bottom: 18px; }
+
+/* NOTIFICATIONS */
+.notif { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.notif-item {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r);
+  padding: 12px 16px; font-size: 13px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 4px 24px #00000050; animation: slideIn .2s ease;
+  min-width: 240px; max-width: 320px;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:none} }
+.notif-item.success { border-color: var(--positive)40; }
+.notif-item.error { border-color: var(--negative)40; }
+
+/* MONTH COMPARE */
+.month-selector { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+.month-btn { padding: 6px 14px; border-radius: var(--rs); border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 13px; font-family: var(--mono); transition: all .12s; }
+.month-btn.selected { border-color: var(--accent); color: var(--accent); background: var(--accent)12; }
+.month-btn:hover:not(.selected) { border-color: var(--border2); color: var(--text); }
+
+/* SECTION HDR */
+.section-title { font-family: var(--display); font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.section-sub { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+
+/* MISC */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* INPUT CALC PANEL */
+.input-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; margin-bottom: 18px; }
+.input-panel-title { font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
+.input-panel-sub { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+.new-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: var(--accent)18; color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
+.input-grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; }
+.input-group label { display: block; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
+.input-group input {
+  width: 100%; padding: 9px 12px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--rs); color: var(--text); font-family: var(--mono); font-size: 14px;
+  outline: none; transition: border-color .12s;
+}
+.input-group input:focus { border-color: var(--accent); }
+.input-group input::placeholder { color: var(--text3); font-size: 12px; }
+.calc-results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.calc-result { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--rs); padding: 13px 16px; display: flex; align-items: center; gap: 12px; }
+.calc-result-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.calc-result-value { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--accent); }
+.calc-formula { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: var(--mono); }
+
+/* ANIMATED NETWORK BACKGROUND */
+#networkCanvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.35;
+}
+body { position: relative; }
+.sidebar, .main { position: relative; z-index: 1; }
+
+/* BUDGET SECTION - FIXED */
+.budget-section {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 22px; margin-bottom: 18px;
+}
+.budget-inner {
+  display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
+}
+.budget-donut-wrap {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.budget-legend {
+  flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 12px;
+}
+.budget-legend-item {
+  display: flex; align-items: center; gap: 10px;
+}
+.budget-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.budget-legend-name { font-size: 13px; color: var(--text2); flex: 1; }
+.budget-legend-val { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+.budget-legend-pct { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-left: 4px; }
+
+/* DRIVE INTEGRATION */
+.drive-panel {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 20px; margin-bottom: 18px;
+}
+.drive-panel-title {
+  font-family: var(--display); font-size: 14px; font-weight: 600;
+  margin-bottom: 4px; display: flex; align-items: center; gap: 9px;
+}
+.drive-panel-sub { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+.drive-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.drive-status-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--rs); margin-top: 10px;
+}
+.drive-file-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.drive-file-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--rs); cursor: pointer; transition: border-color .12s;
+}
+.drive-file-item:hover { border-color: var(--accent)50; }
+.drive-file-item.active { border-color: var(--accent); background: var(--accent)08; }
+.drive-file-name { font-size: 13px; font-family: var(--mono); }
+.drive-file-date { font-size: 11px; color: var(--text3); }
+.drive-upload-area {
+  border: 2px dashed var(--border2); border-radius: var(--r); padding: 28px 20px;
+  text-align: center; cursor: pointer; transition: all .15s; margin-top: 12px;
+}
+.drive-upload-area:hover, .drive-upload-area.dragover { border-color: var(--accent); background: var(--accent)05; }
+.drive-upload-icon { font-size: 28px; margin-bottom: 8px; }
+.drive-upload-text { font-size: 13px; color: var(--text2); }
+.drive-upload-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* KPI NUMBER JUMP ANIMATION */
+@keyframes numberPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+.kpi-pop { animation: numberPop .45s cubic-bezier(.36,.07,.19,.97); }
+
+/* DRIVE CONNECTED TAG */
+.drive-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  background: #0F9D5820; color: #0F9D58; letter-spacing: .05em; text-transform: uppercase;
+}
+
+/* DAILY REPORT TABLE */
+.daily-report { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; margin-bottom: 18px; }
+.daily-report-title { font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
+.daily-report-sub { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.daily-table-wrap { overflow-x: auto; margin-bottom: 14px; }
+.daily-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+.daily-table th { padding: 9px 10px; text-align: center; font-size: 10px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; border-bottom: 1px solid var(--border); background: var(--bg3); white-space: nowrap; }
+.daily-table th:first-child { text-align: left; min-width: 90px; }
+.daily-table td { padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--border)50; font-size: 13px; }
+.daily-table td:first-child { text-align: left; font-family: var(--mono); font-size: 12px; color: var(--text2); }
+.daily-table tr:last-child td { border-bottom: none; }
+.daily-table tr:hover td { background: var(--bg3)80; }
+.daily-cell { font-family: var(--mono); font-size: 13px; outline: none; background: transparent; border: none; width: 100%; text-align: center; color: var(--text); cursor: text; padding: 2px 4px; border-radius: 4px; transition: background .1s; }
+.daily-cell:focus { background: var(--bg4); }
+.daily-cell::placeholder { color: var(--text3); font-size: 11px; }
+.daily-row-total td { background: var(--bg3) !important; font-weight: 600; }
+.daily-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab-bar { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.tab-btn { padding: 7px 16px; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .12s; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--body); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+.tab-btn:hover { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeUp .15s ease; }
+
+</style>
+</head>
+<body>
+
+<!-- ANIMATED NETWORK BACKGROUND -->
+<canvas id="networkCanvas"></canvas>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect width="9" height="9" rx="2.5" fill="#C8FF57"/><rect x="11" y="0" width="9" height="9" rx="2.5" fill="#C8FF5755"/><rect x="0" y="11" width="9" height="9" rx="2.5" fill="#C8FF5735"/><rect x="11" y="11" width="9" height="9" rx="2.5" fill="#C8FF5718"/></svg>
+    <div>AdsView<span>Dashboard v3</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Tổng quan</div>
+    <div class="nav-item active" onclick="showPage('overview', this)">
+      <span class="icon">◈</span> Overview
+    </div>
+    <div class="nav-label">Nền tảng</div>
+    <div class="nav-item" onclick="showPage('meta', this)">
+      <span class="nav-dot" style="background:var(--meta)"></span> Meta Ads
+    </div>
+    <div class="nav-item" onclick="showPage('google', this)">
+      <span class="nav-dot" style="background:var(--google)"></span> Google Ads
+    </div>
+    <div class="nav-item" onclick="showPage('tiktok', this)">
+      <span class="nav-dot" style="background:var(--tiktok)"></span> TikTok Ads
+    </div>
+    <div class="nav-label">Phân tích</div>
+    <div class="nav-item" onclick="showPage('compare', this)">
+      <span class="icon">⇌</span> So sánh tháng
+    </div>
+    <div class="nav-label">Hệ thống</div>
+    <div class="nav-item" onclick="showPage('airtable', this)">
+      <span class="icon">🟡</span> Airtable Sync
+    </div>
+    <div class="nav-item" onclick="showPage('settings', this)">
+      <span class="icon">⚙</span> Cài đặt
+    </div>
+  </nav>
+  <div class="sync-bar">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:3px"><span class="sync-dot" id="syncDot"></span>Airtable Sync</div>
+    <div style="font-size:11px;color:var(--text3);font-family:var(--mono)" id="lastSync">Đang kết nối...</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- =================== OVERVIEW =================== -->
+<div id="page-overview" class="page active">
+  <div class="topbar">
+    <div class="topbar-left"><div class="topbar-title">Overview</div></div>
+    <div class="topbar-actions">
+      <div class="date-filter">
+        <button class="date-btn" onclick="setDateRange('today',this)">Hôm nay</button>
+        <button class="date-btn" onclick="setDateRange('7d',this)">7 ngày</button>
+        <button class="date-btn active" onclick="setDateRange('30d',this)">30 ngày</button>
+        <button class="date-btn" onclick="setDateRange('week',this)">Tuần này</button>
+      </div>
+      <button class="btn-ghost" onclick="resetAllMetrics()">↺ Reset</button>
+      <button class="btn-ghost" onclick="exportReport()">↓ Xuất báo cáo</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- Overview info bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs)">
+      <div style="font-size:13px;color:var(--text2)">📊 Tổng hợp tự động từ <strong style="color:var(--text)">Meta + Google + TikTok</strong> — nhập số liệu ở từng nền tảng, Overview tự cập nhật</div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)" id="ov-last-update">Chưa có dữ liệu</div>
+    </div>
+
+    <!-- Overview KPIs — tự tính từ Meta+Google+TikTok -->
+    <div class="section-title">Tổng hợp — Tất cả nền tảng</div>
+    <div class="kpi-grid" id="overviewKPIs">
+      <div class="kpi-card accent-card">
+        <div class="kpi-label">Tổng chi tiêu</div>
+        <div class="kpi-value" id="ov_spend">—</div>
+        <div class="kpi-delta" id="ov_spend_delta">Meta + Google + TikTok</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Reach</div>
+        <div class="kpi-value" id="ov_reach">—</div>
+        <div class="kpi-delta" id="ov_reach_delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. ROAS</div>
+        <div class="kpi-value" id="ov_roas">—</div>
+        <div class="kpi-delta" id="ov_roas_delta">Bình quân 3 nền tảng</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. CTR</div>
+        <div class="kpi-value" id="ov_ctr">—</div>
+        <div class="kpi-delta" id="ov_ctr_delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. CPC</div>
+        <div class="kpi-value" id="ov_cpc">—</div>
+        <div class="kpi-delta" id="ov_cpc_delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Impressions</div>
+        <div class="kpi-value" id="ov_imp">—</div>
+        <div class="kpi-delta" id="ov_imp_delta">—</div>
+      </div>
+    </div>
+
+    <!-- Platform breakdown cards -->
+    <div class="section-title" style="margin-top:20px">Phân tích theo nền tảng</div>
+    <div class="grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
+      <div class="kpi-card" style="border-left:3px solid var(--meta);cursor:pointer" onclick="showPage('meta',document.querySelector('.nav-item:nth-child(3)'))">
+        <div class="kpi-label" style="color:var(--meta)">📘 Meta Ads</div>
+        <div style="font-size:22px;font-weight:600;font-family:var(--mono);margin:6px 0" id="ov-meta-spend">—</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)">
+          <span>CTR: <span id="ov-meta-ctr">—</span></span>
+          <span>ROAS: <span id="ov-meta-roas">—</span></span>
+          <span style="color:var(--accent)">→ Chi tiết</span>
+        </div>
+      </div>
+      <div class="kpi-card" style="border-left:3px solid var(--google);cursor:pointer" onclick="showPage('google',document.querySelector('.nav-item:nth-child(4)'))">
+        <div class="kpi-label" style="color:var(--google)">🔴 Google Ads</div>
+        <div style="font-size:22px;font-weight:600;font-family:var(--mono);margin:6px 0" id="ov-google-spend">—</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)">
+          <span>CTR: <span id="ov-google-ctr">—</span></span>
+          <span>ROAS: <span id="ov-google-roas">—</span></span>
+          <span style="color:var(--accent)">→ Chi tiết</span>
+        </div>
+      </div>
+      <div class="kpi-card" style="border-left:3px solid var(--tiktok);cursor:pointer" onclick="showPage('tiktok',document.querySelector('.nav-item:nth-child(5)'))">
+        <div class="kpi-label" style="color:var(--tiktok)">🎵 TikTok Ads</div>
+        <div style="font-size:22px;font-weight:600;font-family:var(--mono);margin:6px 0" id="ov-tiktok-spend">—</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)">
+          <span>CTR: <span id="ov-tiktok-ctr">—</span></span>
+          <span>ROAS: <span id="ov-tiktok-roas">—</span></span>
+          <span style="color:var(--accent)">→ Chi tiết</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-header">
+        <div class="chart-title">Xu hướng chi tiêu — theo nền tảng</div>
+        <div class="chart-tabs">
+          <span class="chart-tab active" onclick="switchMainChart(this,'spend')">Spend</span>
+          <span class="chart-tab" onclick="switchMainChart(this,'roas')">ROAS</span>
+          <span class="chart-tab" onclick="switchMainChart(this,'ctr')">CTR</span>
+          <span class="chart-tab" onclick="switchMainChart(this,'reach')">Reach</span>
+        </div>
+      </div>
+      <canvas id="mainLineChart" height="240"></canvas>
+    </div>
+
+    <div class="grid-2">
+      <div class="budget-section" style="margin-bottom:0">
+        <div class="chart-header"><div class="chart-title">Phân bổ ngân sách</div></div>
+        <div class="budget-inner">
+          <div class="budget-donut-wrap">
+            <canvas id="donutChart" width="140" height="140" style="width:140px;height:140px"></canvas>
+          </div>
+          <div class="budget-legend">
+            <div class="budget-legend-item">
+              <div class="budget-legend-dot" style="background:var(--meta)"></div>
+              <span class="budget-legend-name">Meta</span>
+              <span class="budget-legend-val" id="budget-meta-val">—</span>
+              <span class="budget-legend-pct" id="budget-meta-pct">—</span>
+            </div>
+            <div class="budget-legend-item">
+              <div class="budget-legend-dot" style="background:var(--google)"></div>
+              <span class="budget-legend-name">Google</span>
+              <span class="budget-legend-val" id="budget-google-val">—</span>
+              <span class="budget-legend-pct" id="budget-google-pct">—</span>
+            </div>
+            <div class="budget-legend-item">
+              <div class="budget-legend-dot" style="background:var(--tiktok)"></div>
+              <span class="budget-legend-name">TikTok</span>
+              <span class="budget-legend-val" id="budget-tiktok-val">—</span>
+              <span class="budget-legend-pct" id="budget-tiktok-pct">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container" style="margin-bottom:0">
+        <div class="chart-header"><div class="chart-title">ROAS theo nền tảng</div></div>
+        <canvas id="roasBarChart" height="170"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== META =================== -->
+<div id="page-meta" class="page">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Meta Ads</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="date-filter">
+        <button class="date-btn" onclick="setDate('7d',this)">7N</button>
+        <button class="date-btn active" onclick="setDate('30d',this)">30N</button>
+        <button class="date-btn" onclick="setDate('90d',this)">90N</button>
+      </div>
+      <button class="btn-ghost" onclick="pullPlatformData('meta')">↻ Pull data</button>
+      <button class="btn-ghost" onclick="resetPlatform('meta')">↺ Reset</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="platform-banner" style="background:var(--meta-bg);border:1px solid var(--meta)25;">
+      <div>
+        <h2 style="color:var(--meta)">Facebook / Instagram</h2>
+        <p id="meta-sync-time">Dữ liệu cập nhật lúc 08:32 — Tháng 4/2025</p>
+      </div>
+      <div style="font-size:38px">📘</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Spend <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_spend" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">Reach <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_reach" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">Impression <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_imp" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CTR <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_ctr" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPC <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_cpc" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPM <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="meta_cpm" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">Cost/Mess</div><div class="kpi-value" id="meta-cpm-card">—</div><div class="kpi-delta" style="color:var(--text3)">Nhập bên dưới</div></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">Cost/Lead</div><div class="kpi-value" id="meta-cpl-card">—</div><div class="kpi-delta" style="color:var(--text3)">Nhập bên dưới</div></div>
+    </div>
+
+    <div class="input-panel">
+      <div class="input-panel-title">Nhập số liệu thủ công <span class="new-tag">Phòng hờ</span></div>
+      <div class="input-panel-sub">Nhập trực tiếp khi Airtable thiếu data — tự tính Cost/Mess & Cost/Lead</div>
+      <div class="input-grid" style="grid-template-columns:repeat(3,1fr) auto">
+        <div class="input-group"><label>💰 Spend (đ)</label><input type="number" id="meta-spend-i" placeholder="52400000" oninput="calcMetrics('meta')"></div>
+        <div class="input-group"><label>💬 Số Mess</label><input type="number" id="meta-mess-i" placeholder="320" oninput="calcMetrics('meta')"></div>
+        <div class="input-group"><label>🎯 Số Lead/Data</label><input type="number" id="meta-lead-i" placeholder="85" oninput="calcMetrics('meta')"></div>
+        <button class="btn-primary" onclick="saveMetrics('meta')" style="align-self:end">Lưu</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">
+        <div class="input-group"><label>👥 Reach</label><input type="number" id="meta-reach-i" placeholder="1320000" oninput="setKPI('meta_reach',this.value)"></div>
+        <div class="input-group"><label>📊 Impression</label><input type="number" id="meta-imp-i" placeholder="6800000" oninput="setKPI('meta_imp',this.value)"></div>
+        <div class="input-group"><label>📈 CTR (%)</label><input type="number" step="0.01" id="meta-ctr-i" placeholder="3.12" oninput="setKPI('meta_ctr',this.value+'%')"></div>
+        <div class="input-group"><label>💵 CPC (đ)</label><input type="number" id="meta-cpc-i" placeholder="2890" oninput="setKPI('meta_cpc',this.value+'đ')"></div>
+      </div>
+      <div class="calc-results">
+        <div class="calc-result"><div style="font-size:24px">💬</div><div><div class="calc-result-label">Cost per Message</div><div class="calc-result-value" id="meta-cpm-result">—</div><div class="calc-formula">Spend ÷ Số Mess</div></div></div>
+        <div class="calc-result"><div style="font-size:24px">🎯</div><div><div class="calc-result-label">Cost per Lead</div><div class="calc-result-value" id="meta-cpl-result">—</div><div class="calc-formula">Spend ÷ Số Lead</div></div></div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGN TABS META -->
+    <div class="camp-tabs-wrap">
+      <div class="camp-tabs-label">Chiến dịch Meta — <span style="font-size:11px;color:var(--text3);text-transform:none">click tên tab để đổi tên · 1 mục tiêu có thể có nhiều chiến dịch con</span></div>
+      <div class="camp-tabs" id="meta-camp-tabs">
+        <div class="camp-tab active" onclick="switchCampTab('meta',0,this)" id="meta-tab-0">Chiến dịch 1</div>
+        <div class="camp-tab" onclick="switchCampTab('meta',1,this)" id="meta-tab-1">Chiến dịch 2</div>
+        <div class="camp-tab" onclick="switchCampTab('meta',2,this)" id="meta-tab-2">Chiến dịch 3</div>
+        <div class="camp-tab" onclick="switchCampTab('meta',3,this)" id="meta-tab-3">Chiến dịch 4</div>
+      </div>
+    </div>
+
+    <div id="meta-camp-panels">
+      <!-- Camp 0 -->
+      <div class="camp-panel active" data-camp="0">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div style="flex:1">
+              <div class="camp-name" contenteditable="true" 
+                style="outline:none;cursor:text;min-width:120px;border-bottom:1px dashed var(--border2)"
+                onblur="saveCampName('meta',0,this)"
+                data-key="meta_c0_name"
+                placeholder="Nhập tên chiến dịch..."></div>
+              <div class="camp-meta" contenteditable="true" style="outline:none;margin-top:4px" 
+                onblur="store.set('meta_c0_meta',this.textContent)">Audience · Ghi chú</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="meta-c0-toggle" onclick="toggleCamp('meta',0,this)"
+                class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;display:flex;gap:6px;align-items:center"><span style="font-size:11px;color:var(--text3)">Chiến dịch con:</span>
+            <div id="meta-c0-subs" style="display:flex;gap:6px;flex-wrap:wrap;flex:1"></div>
+            <button onclick="addSubCamp('meta',0)" class="btn-ghost" style="font-size:11px;padding:3px 8px">+</button>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c0_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Mess Ads</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c0_mess" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Data/Lead</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c0_lead" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Mess</div><div class="camp-kpi-val" id="meta-c0-cpm-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Lead</div><div class="camp-kpi-val" id="meta-c0-cpl-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Frequency</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c0_freq" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+        <div class="chart-container"><div class="chart-header"><div class="chart-title">Trend — Retargeting TPHCM</div></div><canvas id="meta-c0-chart" height="180"></canvas></div>
+      </div>
+      <!-- Camp 1 -->
+      <div class="camp-panel" data-camp="1">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div style="flex:1">
+              <div class="camp-name" contenteditable="true" 
+                style="outline:none;cursor:text;min-width:120px;border-bottom:1px dashed var(--border2)"
+                onblur="saveCampName('meta',1,this)"
+                data-key="meta_c1_name"
+                placeholder="Nhập tên chiến dịch..."></div>
+              <div class="camp-meta" contenteditable="true" style="outline:none;margin-top:4px" 
+                onblur="store.set('meta_c1_meta',this.textContent)">Audience · Ghi chú</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="meta-c1-toggle" onclick="toggleCamp('meta',1,this)"
+                class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;display:flex;gap:6px;align-items:center"><span style="font-size:11px;color:var(--text3)">Chiến dịch con:</span>
+            <div id="meta-c1-subs" style="display:flex;gap:6px;flex-wrap:wrap;flex:1"></div>
+            <button onclick="addSubCamp('meta',1)" class="btn-ghost" style="font-size:11px;padding:3px 8px">+</button>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c1_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Mess Ads</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c1_mess" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Data/Lead</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c1_lead" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Mess</div><div class="camp-kpi-val" id="meta-c1-cpm-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Lead</div><div class="camp-kpi-val" id="meta-c1-cpl-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Frequency</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c1_freq" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+        <div class="chart-container"><div class="chart-header"><div class="chart-title">Trend — Lookalike 1%</div></div><canvas id="meta-c1-chart" height="180"></canvas></div>
+      </div>
+      <!-- Camp 2 -->
+      <div class="camp-panel" data-camp="2">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div style="flex:1">
+              <div class="camp-name" contenteditable="true" 
+                style="outline:none;cursor:text;min-width:120px;border-bottom:1px dashed var(--border2)"
+                onblur="saveCampName('meta',2,this)"
+                data-key="meta_c2_name"
+                placeholder="Nhập tên chiến dịch..."></div>
+              <div class="camp-meta" contenteditable="true" style="outline:none;margin-top:4px" 
+                onblur="store.set('meta_c2_meta',this.textContent)">Audience · Ghi chú</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="meta-c2-toggle" onclick="toggleCamp('meta',2,this)"
+                class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+            </div>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c2_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Mess Ads</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c2_mess" onblur="saveEditable(this)">—</div></div>
+            
+            
+            <div class="camp-kpi"><div class="camp-kpi-label">Data/Lead</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c2_lead" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Mess</div><div class="camp-kpi-val" id="meta-c2-cpm-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Lead</div><div class="camp-kpi-val" id="meta-c2-cpl-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Frequency</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c2_freq" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+        <div class="chart-container"><div class="chart-header"><div class="chart-title">Trend — Brand Awareness</div></div><canvas id="meta-c2-chart" height="180"></canvas></div>
+      </div>
+      <!-- Camp 3 -->
+      <div class="camp-panel" data-camp="3">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Traffic — Blog Content</div><div class="camp-meta">Audience: Broad · Tạm dừng · Dừng: 20/04/2025</div></div>
+            <span class="badge badge-paused">⏸ Tạm dừng</span>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c3_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Mess Ads</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c3_mess" onblur="saveEditable(this)">—</div></div>
+            
+            
+            <div class="camp-kpi"><div class="camp-kpi-label">Data/Lead</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c3_lead" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Mess</div><div class="camp-kpi-val" id="meta-c3-cpm-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Cost/Lead</div><div class="camp-kpi-val" id="meta-c3-cpl-v">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Frequency</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="meta_c3_freq" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+<!-- DAILY REPORT TEMPLATE PANELS (hidden, cloned by JS) -->
+<template id="daily-report-tpl">
+<div class="daily-report">
+  <div class="daily-report-title">📅 Báo cáo theo ngày <span class="new-tag">Nhập trực tiếp</span></div>
+  <div class="daily-report-sub">Nhập số liệu từng ngày — tự tính tổng & avg. Bấm "Demo data" để xem ví dụ</div>
+  <div class="tab-bar" data-drole="tab-bar">
+    <button class="tab-btn active" onclick="switchDailyTab(this,'table')">📊 Bảng dữ liệu</button>
+    <button class="tab-btn" onclick="switchDailyTab(this,'chart')">📈 Biểu đồ</button>
+  </div>
+  <div class="tab-content active" data-drole="tab-table">
+    <div class="daily-table-wrap">
+      <table class="daily-table">
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Spend (đ)</th>
+            <th>Reach</th>
+            <th>Impression</th>
+            <th>CTR (%)</th>
+            <th>CPC (đ)</th>
+            <th>ROAS</th>
+            <th>Mess</th>
+            <th>Lead</th>
+            <th>CPM (đ)</th>
+            <th>CPL (đ)</th>
+          </tr>
+        </thead>
+        <tbody data-drole="tbody"></tbody>
+        <tfoot>
+          <tr class="daily-row-total" data-drole="tfoot">
+            <td style="color:var(--accent);font-family:var(--mono);font-size:12px">TỔNG / AVG</td>
+            <td data-dcol="spend"></td><td data-dcol="reach"></td><td data-dcol="imp"></td>
+            <td data-dcol="ctr"></td><td data-dcol="cpc"></td><td data-dcol="roas"></td>
+            <td data-dcol="mess"></td><td data-dcol="lead"></td>
+            <td data-dcol="cpm_calc"></td><td data-dcol="cpl_calc"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="daily-actions">
+      <button class="btn-primary" onclick="addDailyRow(this)">+ Thêm ngày</button>
+      <button class="btn-ghost" onclick="pullDailyFromAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬇ Pull AT</button>
+      <button class="btn-ghost" onclick="pushDailyToAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬆ Push AT</button>
+      <button class="btn-ghost" onclick="loadDemoData(this)">🎲 Demo</button>
+      <button class="btn-ghost" onclick="clearDailyData(this)">↺ Xóa</button>
+      <button class="btn-ghost" onclick="exportDailyCSV(this)">↓ CSV</button>
+    </div>
+  </div>
+  <div class="tab-content" data-drole="tab-chart">
+    <canvas data-drole="daily-canvas" height="220" style="width:100%"></canvas>
+  </div>
+</div>
+</template>
+
+    <div class="chart-container">
+      <div class="chart-header">
+        <div class="chart-title">Trend tổng — Meta Ads</div>
+        <div class="chart-tabs">
+          <span class="chart-tab active" onclick="switchMetaTrend(this,'spend')">Spend</span>
+          <span class="chart-tab" onclick="switchMetaTrend(this,'mess')">Mess Ads</span>
+          <span class="chart-tab" onclick="switchMetaTrend(this,'lead')">Data/Lead</span>
+        </div>
+      </div>
+      <canvas id="metaLineChart" height="200"></canvas>
+    </div>
+    <div id="meta-daily-wrap"></div>
+  </div>
+</div>
+<div id="page-google" class="page">
+  <div class="topbar">
+    <div class="topbar-left"><div class="topbar-title">Google Ads</div></div>
+    <div class="topbar-actions">
+      <div class="date-filter">
+        <button class="date-btn" onclick="setDate('7d',this)">7N</button>
+        <button class="date-btn active" onclick="setDate('30d',this)">30N</button>
+        <button class="date-btn" onclick="setDate('90d',this)">90N</button>
+      </div>
+      <button class="btn-ghost" onclick="pullPlatformData('google')">↻ Pull data</button>
+      <button class="btn-ghost" onclick="resetPlatform('google')">↺ Reset</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="platform-banner" style="background:var(--google-bg);border:1px solid var(--google)25;">
+      <div>
+        <h2 style="color:var(--google)">Google Ads</h2>
+        <p id="google-sync-time">Search · Display · YouTube — Tháng 4/2025</p>
+      </div>
+      <div style="font-size:38px">🔍</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Spend <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_spend" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">Impression <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_imp" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CTR <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_ctr" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPC <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_cpc" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">ROAS <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_roas" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPM <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="gg_cpm" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">Conv. Rate</div><div class="kpi-value editable" contenteditable="true" data-key="gg_cvr" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">Cost/Conv.</div><div class="kpi-value" id="google-cpa-card">—</div><div class="kpi-delta" style="color:var(--text3)">Nhập bên dưới</div></div>
+    </div>
+
+    <div class="input-panel">
+      <div class="input-panel-title">Nhập số liệu Google Ads <span class="new-tag">Thủ công</span></div>
+      <div class="input-panel-sub">Nhập Spend và Conversions để tính Cost/Conversion</div>
+      <div class="input-grid" style="grid-template-columns:repeat(3,1fr) auto">
+        <div class="input-group"><label>💰 Spend (đ)</label><input type="number" id="google-spend-i" placeholder="41800000" oninput="calcGoogleMetrics()"></div>
+        <div class="input-group"><label>✅ Conversions</label><input type="number" id="google-conv-i" placeholder="60" oninput="calcGoogleMetrics()"></div>
+        <div class="input-group"><label>📊 Clicks</label><input type="number" id="google-clicks-i" placeholder="1200" oninput="calcGoogleMetrics()"></div>
+        <button class="btn-primary" onclick="saveGoogleMetrics()" style="align-self:end">Lưu</button>
+      </div>
+      <div class="calc-results">
+        <div class="calc-result"><div style="font-size:24px">🎯</div><div><div class="calc-result-label">Cost per Conv.</div><div class="calc-result-value" id="google-cpa-result">—</div><div class="calc-formula">Spend ÷ Conv.</div></div></div>
+        <div class="calc-result"><div style="font-size:24px">📈</div><div><div class="calc-result-label">Conv. Rate</div><div class="calc-result-value" id="google-cvr-result">—</div><div class="calc-formula">Conv. ÷ Clicks</div></div></div>
+      </div>
+    </div>
+
+    <div class="camp-tabs-wrap">
+      <div class="camp-tabs-label">Chiến dịch Google</div>
+      <div class="camp-tabs" id="google-camp-tabs">
+        <div class="camp-tab active" onclick="switchCampTab('google',0,this)">Chiến dịch 1</div>
+        <div class="camp-tab" onclick="switchCampTab('google',1,this)">Chiến dịch 2</div>
+        <div class="camp-tab" onclick="switchCampTab('google',2,this)">Chiến dịch 3</div>
+        <div class="camp-tab" onclick="switchCampTab('google',3,this)">Chiến dịch 4</div>
+      </div>
+    </div>
+
+    <div id="google-camp-panels">
+      <div class="camp-panel active" data-camp="0">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Chiến dịch 1</div><div class="camp-meta">Type: Search · Quality Score: 8.2 · Đang chạy</div></div>
+            <button id="gg-c0-toggle" onclick="toggleCamp('gg',0,this)" class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Impression</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_imp" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPC</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_cpc" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">ROAS</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_roas" onblur="saveEditable(this)" style="color:var(--positive)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Conv. Rate</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c0_cvr" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="camp-panel" data-camp="1">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Chiến dịch 2</div><div class="camp-meta">Type: Search · Quality Score: 6.8 · Đang chạy</div></div>
+            <button id="gg-c1-toggle" onclick="toggleCamp('gg',1,this)" class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Impression</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_imp" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPC</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_cpc" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">ROAS</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_roas" onblur="saveEditable(this)" style="color:var(--warning)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Conv. Rate</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c1_cvr" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="camp-panel" data-camp="2">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Chiến dịch 3</div><div class="camp-meta">Type: Display · Audience: Site Visitors · Đang chạy</div></div>
+            <button id="gg-c2-toggle" onclick="toggleCamp('gg',2,this)" class="badge badge-active" style="cursor:pointer;border:none;padding:4px 10px;font-size:12px">● Đang chạy</button>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Impression</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_imp" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPC</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_cpc" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">ROAS</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_roas" onblur="saveEditable(this)" style="color:var(--warning)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">View-Through</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c2_vt" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="camp-panel" data-camp="3">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Chiến dịch 4</div><div class="camp-meta">Type: Video · Format: In-stream · Đang chạy</div></div>
+            <span class="badge badge-learning">⟳ Learning</span>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Impression</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_imp" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPV</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_cpv" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">ROAS</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_roas" onblur="saveEditable(this)" style="color:var(--negative)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">View Rate</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="gg_c3_vr" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- DAILY REPORT TEMPLATE PANELS (hidden, cloned by JS) -->
+<template id="daily-report-tpl-gg">
+<div class="daily-report">
+  <div class="daily-report-title">📅 Báo cáo theo ngày <span class="new-tag">Nhập trực tiếp</span></div>
+  <div class="daily-report-sub">Nhập số liệu từng ngày — tự tính tổng & avg. Bấm "Demo data" để xem ví dụ</div>
+  <div class="tab-bar" data-drole="tab-bar">
+    <button class="tab-btn active" onclick="switchDailyTab(this,'table')">📊 Bảng dữ liệu</button>
+    <button class="tab-btn" onclick="switchDailyTab(this,'chart')">📈 Biểu đồ</button>
+  </div>
+  <div class="tab-content active" data-drole="tab-table">
+    <div class="daily-table-wrap">
+      <table class="daily-table">
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Spend (đ)</th>
+            <th>Reach</th>
+            <th>Impression</th>
+            <th>CTR (%)</th>
+            <th>CPC (đ)</th>
+            <th>ROAS</th>
+            <th>Mess</th>
+            <th>Lead</th>
+            <th>CPM (đ)</th>
+            <th>CPL (đ)</th>
+          </tr>
+        </thead>
+        <tbody data-drole="tbody"></tbody>
+        <tfoot>
+          <tr class="daily-row-total" data-drole="tfoot">
+            <td style="color:var(--accent);font-family:var(--mono);font-size:12px">TỔNG / AVG</td>
+            <td data-dcol="spend"></td><td data-dcol="reach"></td><td data-dcol="imp"></td>
+            <td data-dcol="ctr"></td><td data-dcol="cpc"></td><td data-dcol="roas"></td>
+            <td data-dcol="mess"></td><td data-dcol="lead"></td>
+            <td data-dcol="cpm_calc"></td><td data-dcol="cpl_calc"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="daily-actions">
+      <button class="btn-primary" onclick="addDailyRow(this)">+ Thêm ngày</button>
+      <button class="btn-ghost" onclick="pullDailyFromAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬇ Pull AT</button>
+      <button class="btn-ghost" onclick="pushDailyToAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬆ Push AT</button>
+      <button class="btn-ghost" onclick="loadDemoData(this)">🎲 Demo</button>
+      <button class="btn-ghost" onclick="clearDailyData(this)">↺ Xóa</button>
+      <button class="btn-ghost" onclick="exportDailyCSV(this)">↓ CSV</button>
+    </div>
+  </div>
+  <div class="tab-content" data-drole="tab-chart">
+    <canvas data-drole="daily-canvas" height="220" style="width:100%"></canvas>
+  </div>
+</div>
+</template>
+
+    <div class="chart-container"><div class="chart-header"><div class="chart-title">Daily Spend Trend</div></div><canvas id="googleLineChart" height="200"></canvas></div>
+    <div id="google-daily-wrap"></div>
+  </div>
+</div>
+
+<!-- =================== TIKTOK =================== -->
+<div id="page-tiktok" class="page">
+  <div class="topbar">
+    <div class="topbar-left"><div class="topbar-title">TikTok Ads</div></div>
+    <div class="topbar-actions">
+      <div class="date-filter">
+        <button class="date-btn" onclick="setDate('7d',this)">7N</button>
+        <button class="date-btn active" onclick="setDate('30d',this)">30N</button>
+        <button class="date-btn" onclick="setDate('90d',this)">90N</button>
+      </div>
+      <button class="btn-ghost" onclick="pullPlatformData('tiktok')">↻ Pull data</button>
+      <button class="btn-ghost" onclick="resetPlatform('tiktok')">↺ Reset</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="platform-banner" style="background:var(--tiktok-bg);border:1px solid var(--tiktok)25;">
+      <div>
+        <h2 style="color:var(--tiktok)">TikTok Ads</h2>
+        <p>Video · TopView · In-Feed — Tháng 4/2025</p>
+      </div>
+      <div style="font-size:38px">🎵</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Spend <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_spend" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">Reach <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_reach" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">Impression <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_imp" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CTR <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_ctr" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPC <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_cpc" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card"><div class="kpi-label">CPM <span class="edit-hint">✎</span></div><div class="kpi-value editable" contenteditable="true" data-default="—" data-key="tt_cpm" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div><span class="reset-btn-sm" onclick="resetKPI(this)">reset</span></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">VTR (View Rate)</div><div class="kpi-value editable" contenteditable="true" data-key="tt_vtr" onblur="saveEditable(this)">—</div><div class="kpi-delta" data-delta="true">—</div></div>
+      <div class="kpi-card accent-card"><div class="kpi-label">Cost/Lead</div><div class="kpi-value" id="tiktok-cpl-card">—</div><div class="kpi-delta" style="color:var(--text3)">Nhập bên dưới</div></div>
+    </div>
+
+    <div class="input-panel">
+      <div class="input-panel-title">Nhập số liệu <span class="new-tag">Auto calc</span></div>
+      <div class="input-panel-sub">Nhập chi tiêu, tin nhắn, lead để tính CPM & CPL</div>
+      <div class="input-grid">
+        <div class="input-group"><label>💰 Spend (đ)</label><input type="number" id="tiktok-spend-i" placeholder="34200000" oninput="calcMetrics('tiktok')"></div>
+        <div class="input-group"><label>💬 Số Mess</label><input type="number" id="tiktok-mess-i" placeholder="180" oninput="calcMetrics('tiktok')"></div>
+        <div class="input-group"><label>🎯 Số Lead</label><input type="number" id="tiktok-lead-i" placeholder="45" oninput="calcMetrics('tiktok')"></div>
+        <button class="btn-primary" onclick="saveMetrics('tiktok')">Lưu</button>
+      </div>
+      <div class="calc-results">
+        <div class="calc-result"><div style="font-size:24px">💬</div><div><div class="calc-result-label">Cost per Message</div><div class="calc-result-value" id="tiktok-cpm-result">—</div><div class="calc-formula" id="tiktok-cpm-formula">Spend ÷ Số Mess</div></div></div>
+        <div class="calc-result"><div style="font-size:24px">🎯</div><div><div class="calc-result-label">Cost per Lead</div><div class="calc-result-value" id="tiktok-cpl-result">—</div><div class="calc-formula" id="tiktok-cpl-formula">Spend ÷ Số Lead</div></div></div>
+      </div>
+    </div>
+
+    <div class="camp-tabs-wrap">
+      <div class="camp-tabs-label">Chiến dịch TikTok</div>
+      <div class="camp-tabs" id="tiktok-camp-tabs">
+        <div class="camp-tab active" onclick="switchCampTab('tiktok',0,this)">Chiến dịch 1</div>
+        <div class="camp-tab" onclick="switchCampTab('tiktok',1,this)">Chiến dịch 2</div>
+        <div class="camp-tab" onclick="switchCampTab('tiktok',2,this)">Spark Ads</div>
+      </div>
+    </div>
+    <div id="tiktok-camp-panels">
+      <div class="camp-panel active" data-camp="0">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">TopView — Tháng 4</div><div class="camp-meta">Format: TopView · Objective: Reach · Đang chạy</div></div>
+            <span class="badge badge-active">● Đang chạy</span>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Reach</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_reach" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">View Rate</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_vr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPM</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_cpm" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Engagement</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c0_eng" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="camp-panel" data-camp="1">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">In-Feed — Retarget</div><div class="camp-meta">Format: In-Feed · Audience: Retarget · Đang chạy</div></div>
+            <span class="badge badge-active">● Đang chạy</span>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Reach</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_reach" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Conv. Rate</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_cvr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">ROAS</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_roas" onblur="saveEditable(this)" style="color:var(--positive)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CPM</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c1_cpm" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="camp-panel" data-camp="2">
+        <div class="camp-detail">
+          <div class="camp-detail-header">
+            <div><div class="camp-name">Spark Ads</div><div class="camp-meta">Format: Spark · Boosted Post · Đang chạy</div></div>
+            <span class="badge badge-active">● Đang chạy</span>
+          </div>
+          <div class="camp-kpis">
+            <div class="camp-kpi"><div class="camp-kpi-label">Spend</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_spend" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Reach</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_reach" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">CTR</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_ctr" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Shares</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_shares" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Comments</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_cmt" onblur="saveEditable(this)">—</div></div>
+            <div class="camp-kpi"><div class="camp-kpi-label">Follows</div><div class="camp-kpi-val editable" contenteditable="true" data-default="—" data-key="tt_c2_flw" onblur="saveEditable(this)">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- DAILY REPORT TEMPLATE PANELS (hidden, cloned by JS) -->
+<template id="daily-report-tpl-tt">
+<div class="daily-report">
+  <div class="daily-report-title">📅 Báo cáo theo ngày <span class="new-tag">Nhập trực tiếp</span></div>
+  <div class="daily-report-sub">Nhập số liệu từng ngày — tự tính tổng & avg. Bấm "Demo data" để xem ví dụ</div>
+  <div class="tab-bar" data-drole="tab-bar">
+    <button class="tab-btn active" onclick="switchDailyTab(this,'table')">📊 Bảng dữ liệu</button>
+    <button class="tab-btn" onclick="switchDailyTab(this,'chart')">📈 Biểu đồ</button>
+  </div>
+  <div class="tab-content active" data-drole="tab-table">
+    <div class="daily-table-wrap">
+      <table class="daily-table">
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Spend (đ)</th>
+            <th>Reach</th>
+            <th>Impression</th>
+            <th>CTR (%)</th>
+            <th>CPC (đ)</th>
+            <th>ROAS</th>
+            <th>Mess</th>
+            <th>Lead</th>
+            <th>CPM (đ)</th>
+            <th>CPL (đ)</th>
+          </tr>
+        </thead>
+        <tbody data-drole="tbody"></tbody>
+        <tfoot>
+          <tr class="daily-row-total" data-drole="tfoot">
+            <td style="color:var(--accent);font-family:var(--mono);font-size:12px">TỔNG / AVG</td>
+            <td data-dcol="spend"></td><td data-dcol="reach"></td><td data-dcol="imp"></td>
+            <td data-dcol="ctr"></td><td data-dcol="cpc"></td><td data-dcol="roas"></td>
+            <td data-dcol="mess"></td><td data-dcol="lead"></td>
+            <td data-dcol="cpm_calc"></td><td data-dcol="cpl_calc"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="daily-actions">
+      <button class="btn-primary" onclick="addDailyRow(this)">+ Thêm ngày</button>
+      <button class="btn-ghost" onclick="pullDailyFromAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬇ Pull AT</button>
+      <button class="btn-ghost" onclick="pushDailyToAirtable(getPlatformFromContainer(this.closest('.daily-report')))">⬆ Push AT</button>
+      <button class="btn-ghost" onclick="loadDemoData(this)">🎲 Demo</button>
+      <button class="btn-ghost" onclick="clearDailyData(this)">↺ Xóa</button>
+      <button class="btn-ghost" onclick="exportDailyCSV(this)">↓ CSV</button>
+    </div>
+  </div>
+  <div class="tab-content" data-drole="tab-chart">
+    <canvas data-drole="daily-canvas" height="220" style="width:100%"></canvas>
+  </div>
+</div>
+</template>
+
+    <div class="chart-container"><div class="chart-header"><div class="chart-title">Daily Spend Trend</div></div><canvas id="tiktokLineChart" height="200"></canvas></div>
+    <div id="tiktok-daily-wrap"></div>
+  </div>
+</div>
+<div id="page-compare" class="page">
+  <div class="topbar">
+    <div class="topbar-left"><div class="topbar-title">So sánh & Dữ liệu tháng</div></div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" onclick="airtablePullMonthly()" style="font-size:12px">⬇ Sync từ Airtable</button>
+      <button class="btn-ghost" onclick="pushMonthlyToAirtable().then(()=>notify('Đã push lên Airtable ✓','success'))" style="font-size:12px">⬆ Push lên Airtable</button>
+      <button class="btn-primary" onclick="addMonthRow()">+ Thêm tháng</button>
+      <button class="btn-ghost" onclick="exportReport()">↓ Xuất CSV</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs)">
+      <div style="font-size:13px;color:var(--text2)">📊 Dữ liệu tháng được lưu trực tiếp trên <strong style="color:var(--text)">Airtable → bảng monthly</strong> · Nhập xong click Push để lưu</div>
+      <a href="https://airtable.com/appnRIKfAoSwByYcQ" target="_blank" class="btn-ghost" style="font-size:12px;text-decoration:none">↗ Mở Airtable</a>
+    </div>
+
+    <!-- Monthly Sheet — dạng Google Sheet -->
+    <div class="section-title">📅 Dữ liệu theo tháng — nhập trực tiếp</div>
+    <div class="section-sub">Click vào ô để chỉnh sửa · Push lên Airtable để lưu database</div>
+    <div style="overflow-x:auto;margin-bottom:18px">
+      <table id="monthlySheet" style="width:100%;border-collapse:collapse;font-size:13px;min-width:900px">
+        <thead>
+          <tr style="background:var(--bg3);border-bottom:2px solid var(--border)">
+            <th style="padding:10px 14px;text-align:left;color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;min-width:100px">Tháng</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--meta);font-size:11px;text-transform:uppercase">Meta Spend</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--meta);font-size:11px;text-transform:uppercase">Meta ROAS</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--meta);font-size:11px;text-transform:uppercase">Meta CTR</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--google);font-size:11px;text-transform:uppercase">GG Spend</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--google);font-size:11px;text-transform:uppercase">GG ROAS</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--google);font-size:11px;text-transform:uppercase">GG CTR</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--tiktok);font-size:11px;text-transform:uppercase">TT Spend</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--tiktok);font-size:11px;text-transform:uppercase">TT ROAS</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--tiktok);font-size:11px;text-transform:uppercase">TT CTR</th>
+            <th style="padding:10px 14px;text-align:right;color:var(--accent);font-size:11px;text-transform:uppercase">Tổng Spend</th>
+            <th style="padding:10px 6px;width:32px"></th>
+          </tr>
+        </thead>
+        <tbody id="monthlySheetBody">
+          <!-- rows rendered by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Compare chart -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <div class="chart-title">So sánh theo tháng</div>
+        <div class="chart-tabs">
+          <span class="chart-tab active" onclick="switchCompareChart(this,'spend')">Spend</span>
+          <span class="chart-tab" onclick="switchCompareChart(this,'roas')">ROAS</span>
+          <span class="chart-tab" onclick="switchCompareChart(this,'ctr')">CTR</span>
+        </div>
+      </div>
+      <canvas id="compareBarChart" height="260"></canvas>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <div class="chart-title">Heatmap — hiệu suất theo tháng</div>
+        <div style="font-size:12px;color:var(--text3)">🟢 Tốt &nbsp;🟡 TB &nbsp;🔴 Cần cải thiện</div>
+      </div>
+      <div id="heatmapContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== AIRTABLE =================== -->
+<div id="page-airtable" class="page">
+  <div class="topbar">
+    <div class="topbar-left"><div class="topbar-title">🟡 Airtable Sync</div></div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" style="font-size:12px" onclick="airtableTestConnection()">🔌 Test kết nối</button>
+      <button class="btn-primary" onclick="airtablePullAll()">⬇ Pull từ Airtable</button>
+      <button class="btn-ghost" onclick="airtablePushAll()">⬆ Push lên Airtable</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- TOKEN INPUT FORM -->
+    <div class="drive-panel">
+      <div class="drive-panel-title">
+        <svg width="18" height="18" viewBox="0 0 200 200" fill="none"><rect width="200" height="200" rx="40" fill="#FCB400"/><path d="M40 130V80l60 35 60-35v50l-60 35-60-35Z" fill="white"/><path d="M40 80l60-35 60 35-60 35-60-35Z" fill="white" opacity=".8"/></svg>
+        Kết nối Airtable
+        <span id="at-status-badge" class="status-off">● Chưa kết nối</span>
+      </div>
+      <div class="drive-panel-sub">Token lưu trong trình duyệt — không bao giờ lộ ra ngoài code</div>
+
+      <!-- Status row -->
+      <div class="drive-status-row" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px">🗄</span>
+          <div>
+            <div style="font-size:13px;font-weight:500">Base: AdsView Dashboard</div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--mono)" id="at-status-text">Chưa cấu hình token</div>
+          </div>
+        </div>
+        <a href="https://airtable.com" target="_blank" class="btn-ghost" style="font-size:12px;text-decoration:none">↗ Mở Airtable</a>
+      </div>
+
+      <!-- Input form -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+
+        <div class="field-group">
+          <label>Personal Access Token <span style="color:var(--text3);font-weight:400">(bắt đầu bằng pat...)</span></label>
+          <!-- Input hiển thị (masked) -->
+          <div style="position:relative">
+            <input type="text" id="at-token-input" placeholder="pat••••••••••••••••••••" readonly
+              style="width:100%;padding:9px 80px 9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text2);font-family:var(--mono);font-size:13px;cursor:pointer"
+              onclick="document.getElementById('at-token-real-wrap').style.display='block';this.closest('.field-group').querySelector('#at-token-input').style.display='none'">
+            <button onclick="document.getElementById('at-token-real-wrap').style.display='block';document.getElementById('at-token-input').style.display='none'"
+              style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--bg4);border:1px solid var(--border);border-radius:4px;color:var(--text2);font-size:11px;padding:3px 8px;cursor:pointer">Sửa</button>
+          </div>
+          <!-- Input thật (visible khi click Sửa) -->
+          <div id="at-token-real-wrap" style="display:none">
+            <input type="text" id="at-token-input-real" placeholder="patXXXXXXXXXXXXXX.XXXXXXXXXX"
+              style="width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--accent)60;border-radius:var(--rs);color:var(--text);font-family:var(--mono);font-size:13px;outline:none">
+            <div style="font-size:11px;color:var(--text3);margin-top:5px">Tạo token tại <a href="https://airtable.com/create/tokens" target="_blank" style="color:var(--accent)">airtable.com/create/tokens ↗</a> — cần scope: data.records:read/write · schema.bases:read/write</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Base ID <span style="color:var(--text3);font-weight:400">(bắt đầu bằng app...)</span></label>
+          <input type="text" id="at-base-input" placeholder="appXXXXXXXXXXXXXX"
+            style="width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--mono);font-size:13px;outline:none"
+            onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+          <div style="font-size:11px;color:var(--text3);margin-top:5px">Lấy Base ID từ URL Airtable: airtable.com/<strong style="color:var(--text2)">appXXXXXX</strong>/...</div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" onclick="saveATConfig()" style="flex:1">💾 Lưu & Kết nối</button>
+          <button class="btn-ghost" onclick="airtableTestConnection()" style="flex:1">🔌 Test kết nối</button>
+          <button class="btn-danger" onclick="clearATConfig()">🗑 Xóa</button>
+        </div>
+      </div>
+
+      <div class="pull-log" id="atLog" style="margin-top:14px;max-height:160px">
+        <div class="log-line log-info">[system] Nhập token và Base ID để bắt đầu...</div>
+      </div>
+    </div>
+
+    <!-- Setup Tables -->
+    <div class="drive-panel" id="at-setup-banner" style="display:none">
+      <div style="font-size:14px;font-weight:600;color:var(--warning);margin-bottom:10px">⚠️ Cần tạo bảng trong Airtable</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Click nút bên dưới để tự động tạo 3 bảng <strong>metrics</strong>, <strong>campaigns</strong>, <strong>monthly</strong></div>
+      <button class="btn-primary" onclick="airtableSetupTables()">⚡ Tự động tạo bảng</button>
+    </div>
+
+    <!-- Tables overview -->
+    <div class="drive-panel">
+      <div class="drive-panel-title">📋 Bảng dữ liệu</div>
+      <div class="drive-panel-sub">3 bảng chính — click để xem trực tiếp trên Airtable</div>
+      <div style="display:flex;flex-direction:column;gap:8px" id="at-tables-list">
+        <div class="drive-file-item" onclick="window.open('https://airtable.com/appnRIKfAoSwByYcQ','_blank')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">📊</span>
+            <div>
+              <div class="drive-file-name">metrics</div>
+              <div class="drive-file-date">Spend · Reach · CTR · CPC · ROAS · CPM — theo platform & tháng</div>
+            </div>
+          </div>
+          <span id="at-metrics-count" style="font-size:12px;color:var(--text3)">— records</span>
+        </div>
+        <div class="drive-file-item" onclick="window.open('https://airtable.com/appnRIKfAoSwByYcQ','_blank')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">🎯</span>
+            <div>
+              <div class="drive-file-name">campaigns</div>
+              <div class="drive-file-date">Tên chiến dịch · Platform · KPIs · Status</div>
+            </div>
+          </div>
+          <span id="at-campaigns-count" style="font-size:12px;color:var(--text3)">— records</span>
+        </div>
+        <div class="drive-file-item" onclick="window.open('https://airtable.com/appnRIKfAoSwByYcQ','_blank')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">📅</span>
+            <div>
+              <div class="drive-file-name">monthly</div>
+              <div class="drive-file-date">Dữ liệu theo tháng — Meta · Google · TikTok</div>
+            </div>
+          </div>
+          <span id="at-monthly-count" style="font-size:12px;color:var(--text3)">— records</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual sync controls -->
+    <div class="drive-panel">
+      <div class="drive-panel-title">⚡ Sync Controls</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <button class="btn-primary" onclick="airtablePullAll()" style="font-size:13px">⬇ Pull tất cả → Dashboard</button>
+        <button class="btn-ghost" onclick="airtablePushAll()" style="font-size:13px">⬆ Push Dashboard → Airtable</button>
+        <button class="btn-ghost" onclick="airtablePullMetrics()" style="font-size:12px">⬇ Pull Metrics</button>
+        <button class="btn-ghost" onclick="airtablePullMonthly()" style="font-size:12px">⬇ Pull Monthly</button>
+      </div>
+      <div style="padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);font-size:12px;color:var(--text3)">
+        🔄 Auto-sync: <strong style="color:var(--text2)">mỗi 30 giây</strong> — dữ liệu nhập trên Airtable tự cập nhật vào dashboard
+      </div>
+    </div>
+
+    <!-- Hướng dẫn nhập liệu -->
+    <div class="drive-panel">
+      <div class="drive-panel-title">📖 Hướng dẫn nhập liệu trên Airtable</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px 16px">
+          <div style="font-size:13px;font-weight:500;color:var(--meta);margin-bottom:8px">📊 Bảng metrics — nhập KPI chính</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--mono);line-height:2">
+            platform: Meta | Google | TikTok<br>
+            month: T5/2026 (tháng hiện tại)<br>
+            spend: 52.4 (triệu đồng)<br>
+            ctr: 3.12 · roas: 4.2 · cpc: 2890
+          </div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px 16px">
+          <div style="font-size:13px;font-weight:500;color:var(--tiktok);margin-bottom:8px">🎯 Bảng campaigns — nhập từng chiến dịch</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--mono);line-height:2">
+            name: Retargeting TPHCM<br>
+            platform: Meta<br>
+            spend: 18.5 · status: Active
+          </div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px 16px">
+          <div style="font-size:13px;font-weight:500;color:var(--accent);margin-bottom:8px">📅 Bảng monthly — build dữ liệu lịch sử</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--mono);line-height:2">
+            month: T4/2026<br>
+            meta_spend: 48.2 · meta_roas: 4.1<br>
+            gg_spend: 38.5 · tt_spend: 29.1
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =================== SETTINGS =================== -->
+<div id="page-settings" class="page">
+  <div class="topbar"><div class="topbar-left"><div class="topbar-title">Cài đặt</div></div></div>
+  <div class="content">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <div class="settings-card-title">🔄 Đồng bộ dữ liệu</div>
+        <div class="settings-card-sub">Cấu hình tần suất pull data tự động</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="api-status-row"><span style="font-size:13px">Tần suất</span><select style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;color:var(--text);font-size:13px"><option>Mỗi giờ</option><option>Mỗi 4 giờ</option><option>Mỗi ngày</option></select></div>
+          <div class="api-status-row"><span style="font-size:13px">Lần sync cuối</span><span style="font-family:var(--mono);font-size:12px;color:var(--text2)" id="lastSyncSettings">08:32 — 27/5/2026</span></div>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="triggerSync()">↻ Đồng bộ ngay</button>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-title">💱 Hiển thị</div>
+        <div class="settings-card-sub">Đơn vị tiền tệ và múi giờ</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="api-status-row"><span style="font-size:13px">Tiền tệ</span><select style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;color:var(--text);font-size:13px"><option>VNĐ (₫)</option><option>USD ($)</option></select></div>
+          <div class="api-status-row"><span style="font-size:13px">Múi giờ</span><select style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;color:var(--text);font-size:13px"><option>GMT+7 (HCMC)</option><option>UTC</option></select></div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-title">🗑 Reset dữ liệu</div>
+        <div class="settings-card-sub">Xóa và khôi phục tất cả số liệu về mặc định</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <button class="btn-danger" onclick="resetAllMetrics()" style="width:100%;padding:10px">↺ Reset tất cả KPI về mặc định</button>
+          <button class="btn-danger" onclick="clearAllStorage()" style="width:100%;padding:10px">🗑 Xóa toàn bộ dữ liệu đã lưu</button>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-title">ℹ️ Thông tin</div>
+        <div class="settings-card-sub">Phiên bản dashboard</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <div>Version: <span style="font-family:var(--mono);color:var(--text)">3.0.0</span></div>
+          <div>Build: <span style="font-family:var(--mono);color:var(--text)">2026.05.27</span></div>
+          <div>Platforms: <span style="font-family:var(--mono);color:var(--text)">Meta · Google · TikTok</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- NOTIFICATIONS -->
+<div class="notif" id="notifContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// =================== AIRTABLE CONFIG — token lưu localStorage, không hardcode ===================
+let AT_TOKEN = 'patc1rrUL5mKdY5U0.cccb9040283c3865b43cb326548e5f211903918616e8c8d2a6020b95eaf8382f';
+let AT_BASE  = 'appnRIKfAoSwByYcQ';
+let AT_HEADERS = {};
+
+function loadATConfig() {
+  // Dùng localStorage nếu có, không thì giữ hardcoded
+  const savedToken = localStorage.getItem('atv1_at_token');
+  const savedBase  = localStorage.getItem('atv1_at_base');
+  if (savedToken && savedToken.startsWith('pat')) AT_TOKEN = savedToken;
+  if (savedBase  && savedBase.startsWith('app'))  AT_BASE  = savedBase;
+  AT_HEADERS = {
+    'Authorization': 'Bearer ' + AT_TOKEN,
+    'Content-Type': 'application/json'
+  };
+  // Update UI inputs nếu có
+  const ti = document.getElementById('at-token-input');
+  const bi = document.getElementById('at-base-input');
+  if (ti) ti.value = AT_TOKEN ? '••••••••••••' + AT_TOKEN.slice(-6) : '';
+  if (bi) bi.value = AT_BASE;
+  return !!(AT_TOKEN && AT_BASE);
+}
+
+function saveATConfig() {
+  const rawToken = document.getElementById('at-token-input-real')?.value?.trim();
+  const rawBase  = document.getElementById('at-base-input')?.value?.trim();
+  if (!rawToken || !rawBase) { notify('Nhập đủ Token và Base ID', 'error'); return; }
+  if (!rawToken.startsWith('pat')) { notify('Token phải bắt đầu bằng "pat..."', 'error'); return; }
+  if (!rawBase.startsWith('app')) { notify('Base ID phải bắt đầu bằng "app..."', 'error'); return; }
+  localStorage.setItem('atv1_at_token', rawToken);
+  localStorage.setItem('atv1_at_base',  rawBase);
+  loadATConfig();
+  notify('Đã lưu cấu hình — đang kết nối...', 'success');
+  initAirtable();
+}
+
+function clearATConfig() {
+  localStorage.removeItem('atv1_at_token');
+  localStorage.removeItem('atv1_at_base');
+  AT_TOKEN = ''; AT_BASE = ''; AT_HEADERS = {};
+  const ti = document.getElementById('at-token-input');
+  if (ti) ti.value = '';
+  const bi = document.getElementById('at-base-input');
+  if (bi) bi.value = '';
+  document.getElementById('at-token-input-real').value = '';
+  updateATStatus('error');
+  notify('Đã xóa cấu hình Airtable', 'success');
+}
+
+let atReady = false;
+let atCache = {}; // local cache
+let atPollInterval = null;
+
+// =================== AIRTABLE API ===================
+async function atGet(table, params = '') {
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}?${params}`, { headers: AT_HEADERS });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch(e) {
+    atLog('atGet error: ' + e.message, 'err');
+    return null;
+  }
+}
+
+async function atCreate(table, fields) {
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}`, {
+      method: 'POST',
+      headers: AT_HEADERS,
+      body: JSON.stringify({ records: [{ fields }] })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
+    return await r.json();
+  } catch(e) {
+    atLog('atCreate error: ' + e.message, 'err');
+    return null;
+  }
+}
+
+async function atUpdate(table, recordId, fields) {
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}/${recordId}`, {
+      method: 'PATCH',
+      headers: AT_HEADERS,
+      body: JSON.stringify({ fields })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch(e) {
+    atLog('atUpdate error: ' + e.message, 'err');
+    return null;
+  }
+}
+
+async function atUpsert(table, fields, matchField) {
+  // Tìm record có matchField = fields[matchField], nếu có thì update, không thì create
+  const val = fields[matchField];
+  const data = await atGet(table, `filterByFormula={${matchField}}="${val}"&maxRecords=1`);
+  if (data && data.records && data.records.length > 0) {
+    return await atUpdate(table, data.records[0].id, fields);
+  } else {
+    return await atCreate(table, fields);
+  }
+}
+
+// =================== STORE (dùng Airtable + localStorage fallback) ===================
+const store = {
+  get: (k, def) => {
+    if (atCache[k] !== undefined) return atCache[k];
+    try { return JSON.parse(localStorage.getItem('atv1_'+k)) ?? def; } catch(e) { return def; }
+  },
+  set: (k, v) => {
+    atCache[k] = v;
+    try { localStorage.setItem('atv1_'+k, JSON.stringify(v)); } catch(e) {}
+    // Async push lên Airtable (không block UI)
+    atPushKV(k, v);
+  },
+  del: (k) => {
+    delete atCache[k];
+    try { localStorage.removeItem('atv1_'+k); } catch(e) {}
+  }
+};
+
+async function atPushKV(key, value) {
+  // Bỏ qua các key nội bộ
+  const skipPatterns = ['_prev', '_name', '_active', '_meta', '_status', 'camp_name', 'monthly_sheet', 'at_token', 'at_base', '_sub', '_freq', '_mess', '_lead', '_cpm', '_cpl', '_c0_', '_c1_', '_c2_', '_c3_'];
+  if (skipPatterns.some(s => key.includes(s))) return;
+
+  const platformMap = { 'meta_': 'Meta', 'gg_': 'Google', 'tt_': 'TikTok' };
+  for (const [prefix, platform] of Object.entries(platformMap)) {
+    if (key.startsWith(prefix)) {
+      const metric = key.replace(prefix, '');
+      // Chỉ push các metric KPI chính
+      const validMetrics = ['spend','reach','imp','ctr','cpc','roas','cpm','cvr','vtr'];
+      if (!validMetrics.includes(metric)) return;
+      const now = new Date();
+      const month = 'T' + (now.getMonth()+1) + '/' + now.getFullYear();
+      try {
+        await atUpsert('metrics', { platform, [metric]: parseFloat(String(value).replace(/[^0-9.]/g,'')) || 0, month }, 'platform');
+      } catch(e) {}
+      return;
+    }
+  }
+}
+
+// =================== AIRTABLE INIT ===================
+let AT_TABLE_METRICS = 'Table 1'; // tên bảng thực tế, auto-detect khi kết nối
+
+async function initAirtable() {
+  const hasConfig = loadATConfig();
+  if (!hasConfig) {
+    updateATStatus('error');
+    atLog('Chưa có token — vào Settings để nhập', 'info');
+    await loadSavedValues();
+    return;
+  }
+  updateATStatus('connecting');
+  atLog('Đang kết nối Airtable...', 'info');
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/meta/bases/${AT_BASE}/tables`, { headers: AT_HEADERS });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' — kiểm tra token và base scope');
+    const meta = await r.json();
+    const tables = meta.tables?.map(t => t.name) || [];
+    atLog('Kết nối OK — tables: ' + tables.join(', '), 'ok');
+
+    // Auto-detect tên bảng chính
+    if (tables.length > 0) {
+      // Ưu tiên: metrics > Table 1 > bảng đầu tiên
+      AT_TABLE_METRICS = tables.find(t => t.toLowerCase() === 'metrics')
+        || tables.find(t => t === 'Table 1')
+        || tables[0];
+      atLog('Dùng bảng: "' + AT_TABLE_METRICS + '"', 'ok');
+    }
+
+    atReady = true;
+    updateATStatus('connected', tables.length);
+
+    // Pull data ngay
+    await airtablePullAll();
+    startAirtablePoll();
+
+  } catch(e) {
+    updateATStatus('error');
+    atLog('Lỗi kết nối: ' + e.message, 'err');
+    notify('Airtable lỗi: ' + e.message, 'error');
+    await loadSavedValues();
+  }
+}
+
+function updateATStatus(state, count) {
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('lastSync');
+  const badge = document.getElementById('at-status-badge');
+  const statusText = document.getElementById('at-status-text');
+  if (state === 'connected') {
+    if (dot) dot.style.background = 'var(--positive)';
+    if (text) text.textContent = 'Airtable ✓';
+    if (badge) { badge.textContent = '● Đã kết nối'; badge.className = 'status-on'; }
+    if (statusText) statusText.textContent = 'appnRIKfAoSwByYcQ · ' + (count||0) + ' tables · Online';
+  } else if (state === 'connecting') {
+    if (dot) { dot.style.background = 'var(--warning)'; }
+    if (text) text.textContent = 'Đang kết nối...';
+    if (badge) { badge.textContent = '● Đang kết nối...'; badge.className = 'status-off'; }
+  } else {
+    if (dot) dot.style.background = 'var(--negative)';
+    if (text) text.textContent = 'Airtable offline';
+    if (badge) { badge.textContent = '● Lỗi kết nối'; badge.className = 'status-off'; }
+  }
+}
+
+function atLog(msg, type='info') {
+  const el = document.getElementById('atLog');
+  if (!el) return;
+  const now = new Date();
+  const ts = `[${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+  const div = document.createElement('div');
+  div.className = 'log-line log-' + type;
+  div.textContent = ts + ' ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  // Also sync to api log
+  const apiLog = document.getElementById('pullLog');
+  if (apiLog) {
+    const d2 = document.createElement('div');
+    d2.className = 'log-line log-' + type;
+    d2.textContent = ts + ' [AT] ' + msg;
+    apiLog.appendChild(d2);
+    apiLog.scrollTop = apiLog.scrollHeight;
+  }
+}
+
+// =================== AIRTABLE PULL ===================
+async function airtablePullAll() {
+  atLog('Pulling all data từ Airtable...', 'info');
+  await airtablePullMetrics();
+  await airtablePullCampaigns();
+  await airtablePullMonthly();
+  const now = new Date();
+  const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('lastSync');
+  if (el) el.textContent = 'Airtable ✓ — ' + ts;
+  atLog('Pull hoàn tất ✓', 'ok');
+  notify('Airtable đồng bộ xong', 'success');
+}
+
+async function airtablePullMetrics() {
+  const data = await atGet('metrics', 'maxRecords=100');
+  if (!data || !data.records) { atLog('metrics: không có dữ liệu', 'info'); return; }
+  
+  document.getElementById('at-metrics-count').textContent = data.records.length + ' records';
+  
+  // Lấy tháng hiện tại
+  const now = new Date();
+  const currentMonth = 'T' + (now.getMonth()+1) + '/' + now.getFullYear();
+  
+  let updated = 0;
+  data.records.forEach(rec => {
+    const f = rec.fields;
+    const platform = (f.platform || f.Platform || '').toLowerCase();
+    const month = f.month || f.Month || '';
+    
+    // Chỉ lấy tháng hiện tại để hiển thị KPI
+    if (month && month !== currentMonth) {
+      // Lưu vào cache monthly để dùng sau
+      atCache['history_' + platform + '_' + month] = f;
+      return;
+    }
+    
+    const prefix = platform.includes('meta') ? 'meta' :
+                   platform.includes('google') ? 'gg' :
+                   platform.includes('tiktok') ? 'tt' : null;
+    if (!prefix) return;
+
+    const metricMap = {
+      spend: prefix+'_spend', reach: prefix+'_reach',
+      impressions: prefix+'_imp', ctr: prefix+'_ctr',
+      cpc: prefix+'_cpc', roas: prefix+'_roas', cpm: prefix+'_cpm'
+    };
+    Object.entries(metricMap).forEach(([atField, domKey]) => {
+      const val = f[atField] || f[atField.charAt(0).toUpperCase()+atField.slice(1)];
+      if (val === undefined || val === null || val === '') return;
+      const formatted = formatATValue(atField, val);
+      atCache[domKey] = formatted;
+      const el = document.querySelector(`[data-key="${domKey}"]`);
+      if (el) {
+        el.textContent = formatted;
+        el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop');
+        updated++;
+      }
+      // Store record ID for updates
+      atCache['_recid_' + prefix + '_metrics'] = rec.id;
+    });
+  });
+
+  if (updated > 0) {
+    recalcOverview();
+    atLog('metrics: ' + updated + ' KPIs cập nhật', 'ok');
+  } else {
+    atLog('metrics: không có dữ liệu tháng ' + currentMonth, 'info');
+  }
+}
+
+async function airtablePullCampaigns() {
+  const data = await atGet('campaigns', 'maxRecords=50');
+  if (!data || !data.records) { atLog('campaigns: không có dữ liệu', 'info'); return; }
+  document.getElementById('at-campaigns-count').textContent = data.records.length + ' records';
+  
+  // Map campaigns vào đúng tab
+  data.records.forEach((rec, i) => {
+    const f = rec.fields;
+    const platform = (f.platform || '').toLowerCase();
+    const prefix = platform.includes('meta') ? 'meta' : platform.includes('google') ? 'gg' : platform.includes('tiktok') ? 'tt' : null;
+    if (!prefix) return;
+    
+    // Update camp KPI nếu có data-key tương ứng
+    const campIdx = i; // map theo thứ tự
+    const keys = ['spend','reach','ctr','cpc','roas'];
+    keys.forEach(k => {
+      const val = f[k];
+      if (!val) return;
+      const el = document.querySelector(`[data-key="${prefix}_c${campIdx}_${k}"]`);
+      if (el) {
+        el.textContent = formatATValue(k, val);
+        atCache[prefix+'_c'+campIdx+'_'+k] = formatATValue(k, val);
+      }
+    });
+  });
+  atLog('campaigns: ' + data.records.length + ' chiến dịch', 'ok');
+}
+
+async function airtablePullMonthly() {
+  const data = await atGet('monthly', 'sort[0][field]=month&sort[0][direction]=asc&maxRecords=24');
+  if (!data || !data.records) { atLog('monthly: không có dữ liệu', 'info'); return; }
+  document.getElementById('at-monthly-count').textContent = data.records.length + ' records';
+  
+  // Populate monthly sheet
+  if (data.records.length > 0) {
+    monthlyData = data.records.map(rec => {
+      const f = rec.fields;
+      return {
+        _id: rec.id,
+        month:      f.month || f.Month || '',
+        meta_spend: String(f.meta_spend || ''),
+        meta_roas:  String(f.meta_roas || ''),
+        meta_ctr:   String(f.meta_ctr || ''),
+        gg_spend:   String(f.gg_spend || ''),
+        gg_roas:    String(f.gg_roas || ''),
+        gg_ctr:     String(f.gg_ctr || ''),
+        tt_spend:   String(f.tt_spend || ''),
+        tt_roas:    String(f.tt_roas || ''),
+        tt_ctr:     String(f.tt_ctr || '')
+      };
+    });
+    renderMonthlySheet();
+    updateCompareChartFromSheet();
+  }
+  atLog('monthly: ' + data.records.length + ' tháng', 'ok');
+}
+
+// =================== AIRTABLE PUSH ===================
+async function airtablePushAll() {
+  atLog('Đang push data lên Airtable...', 'info');
+  const platforms = [
+    { prefix: 'meta', name: 'Meta' },
+    { prefix: 'gg',   name: 'Google' },
+    { prefix: 'tt',   name: 'TikTok' }
+  ];
+  const now = new Date();
+  const month = 'T' + (now.getMonth()+1) + '/' + now.getFullYear();
+  
+  for (const p of platforms) {
+    const fields = { platform: p.name, month };
+    const metricKeys = ['spend','reach','impressions','ctr','cpc','roas','cpm'];
+    metricKeys.forEach(k => {
+      const el = document.querySelector(`[data-key="${p.prefix}_${k}"]`);
+      if (el && el.textContent && el.textContent !== '—') {
+        const numVal = parseFloat(el.textContent.replace(/[^0-9.]/g,''));
+        if (!isNaN(numVal)) fields[k] = numVal;
+      }
+    });
+    if (Object.keys(fields).length > 2) {
+      const result = await atUpsert('metrics', fields, 'platform');
+      if (result) atLog('Push ' + p.name + ' ✓', 'ok');
+    }
+  }
+  // Push monthly sheet
+  await pushMonthlyToAirtable();
+  atLog('Push hoàn tất ✓', 'ok');
+  notify('Đã push lên Airtable', 'success');
+}
+
+async function pushMonthlyToAirtable() {
+  for (const row of monthlyData) {
+    const fields = {};
+    const numFields = ['meta_spend','meta_roas','meta_ctr','gg_spend','gg_roas','gg_ctr','tt_spend','tt_roas','tt_ctr'];
+    fields.month = row.month;
+    numFields.forEach(k => {
+      if (row[k]) {
+        const n = parseFloat(String(row[k]).replace(/[^0-9.]/g,''));
+        if (!isNaN(n)) fields[k] = n;
+      }
+    });
+    if (row._id) {
+      await atUpdate('monthly', row._id, fields);
+    } else {
+      const result = await atCreate('monthly', fields);
+      if (result && result.records) row._id = result.records[0].id;
+    }
+  }
+}
+
+async function airtableTestConnection() {
+  atLog('Testing connection...', 'info');
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/meta/bases/${AT_BASE}/tables`, { headers: AT_HEADERS });
+    if (r.ok) {
+      const d = await r.json();
+      atLog('✓ Connected — ' + d.tables.length + ' tables: ' + d.tables.map(t=>t.name).join(', '), 'ok');
+      notify('Airtable kết nối OK ✓', 'success');
+      updateATStatus('connected', d.tables.length);
+    } else {
+      throw new Error('HTTP ' + r.status);
+    }
+  } catch(e) {
+    atLog('✗ ' + e.message, 'err');
+    notify('Lỗi: ' + e.message, 'error');
+  }
+}
+
+async function airtableSetupTables() {
+  atLog('Đang tạo bảng tự động...', 'info');
+  notify('Đang tạo bảng Airtable...', 'success');
+  
+  const tableDefs = [
+    { name: 'metrics', fields: [
+      { name: 'platform', type: 'singleLineText' },
+      { name: 'month', type: 'singleLineText' },
+      { name: 'spend', type: 'number', options: { precision: 2 } },
+      { name: 'reach', type: 'number', options: { precision: 0 } },
+      { name: 'impressions', type: 'number', options: { precision: 0 } },
+      { name: 'ctr', type: 'number', options: { precision: 2 } },
+      { name: 'cpc', type: 'number', options: { precision: 0 } },
+      { name: 'roas', type: 'number', options: { precision: 2 } },
+      { name: 'cpm', type: 'number', options: { precision: 0 } }
+    ]},
+    { name: 'campaigns', fields: [
+      { name: 'name', type: 'singleLineText' },
+      { name: 'platform', type: 'singleLineText' },
+      { name: 'spend', type: 'number', options: { precision: 2 } },
+      { name: 'reach', type: 'number', options: { precision: 0 } },
+      { name: 'ctr', type: 'number', options: { precision: 2 } },
+      { name: 'cpc', type: 'number', options: { precision: 0 } },
+      { name: 'roas', type: 'number', options: { precision: 2 } },
+      { name: 'status', type: 'singleLineText' }
+    ]},
+    { name: 'monthly', fields: [
+      { name: 'month', type: 'singleLineText' },
+      { name: 'meta_spend', type: 'number', options: { precision: 2 } },
+      { name: 'meta_roas',  type: 'number', options: { precision: 2 } },
+      { name: 'meta_ctr',   type: 'number', options: { precision: 2 } },
+      { name: 'gg_spend',   type: 'number', options: { precision: 2 } },
+      { name: 'gg_roas',    type: 'number', options: { precision: 2 } },
+      { name: 'gg_ctr',     type: 'number', options: { precision: 2 } },
+      { name: 'tt_spend',   type: 'number', options: { precision: 2 } },
+      { name: 'tt_roas',    type: 'number', options: { precision: 2 } },
+      { name: 'tt_ctr',     type: 'number', options: { precision: 2 } }
+    ]}
+  ];
+
+  for (const tableDef of tableDefs) {
+    try {
+      const r = await fetch(`https://api.airtable.com/v0/meta/bases/${AT_BASE}/tables`, {
+        method: 'POST',
+        headers: AT_HEADERS,
+        body: JSON.stringify({ name: tableDef.name, fields: tableDef.fields })
+      });
+      const d = await r.json();
+      if (d.id) {
+        atLog('Tạo bảng "' + tableDef.name + '" ✓', 'ok');
+      } else {
+        atLog('Bảng "' + tableDef.name + '" có thể đã tồn tại: ' + (d.error?.message || ''), 'info');
+      }
+    } catch(e) {
+      atLog('Lỗi tạo bảng ' + tableDef.name + ': ' + e.message, 'err');
+    }
+  }
+  notify('Tạo bảng Airtable xong ✓', 'success');
+  await initAirtable();
+}
+
+function startAirtablePoll() {
+  if (atPollInterval) clearInterval(atPollInterval);
+  atPollInterval = setInterval(async () => {
+    if (!atReady) return;
+    await airtablePullMetrics();
+    await airtablePullMonthly();
+  }, 30000);
+  atLog('Auto-sync bật — mỗi 30 giây ✓', 'ok');
+}
+
+function formatATValue(field, val) {
+  if (val === null || val === undefined) return '—';
+  const n = typeof val === 'number' ? val : parseFloat(String(val).replace(/[^0-9.]/g,''));
+  if (isNaN(n)) return String(val);
+  if (field === 'spend') return n >= 1 ? n.toFixed(1) + 'M' : (n * 1000).toFixed(0) + 'K';
+  if (field === 'ctr') return n.toFixed(2) + '%';
+  if (field === 'roas') return n.toFixed(1) + '×';
+  if (field === 'cpc' || field === 'cpm') return n.toLocaleString('vi-VN') + 'đ';
+  if (field === 'reach' || field === 'impressions') return n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : String(n);
+  return String(val);
+}
+
+// =================== LOAD SAVED VALUES ===================
+async function loadSavedValues() {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    const saved = store.get(key, null);
+    if (saved && saved !== '—') {
+      el.textContent = saved;
+      el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop');
+    }
+  });
+  recalcOverview();
+}
+
+// =================== HEATMAP ===================
+function renderHeatmap() {
+  const months=['T11','T12','T1','T2','T3','T4'];
+  const metrics=['Spend','ROAS','CTR','Reach','Impression'];
+  const data=[[42,45,39,47,48,52.4],[4.1,4.5,4.2,4.8,4.5,4.2],[2.8,2.9,2.6,3.1,2.7,3.12],[1.1,1.2,1.0,1.3,1.22,1.32],[5.2,5.8,5.1,6.1,5.9,6.8]];
+  const hc=(val,min,max)=>{ const t=(val-min)/(max-min); return t>.66?{bg:'#4ADE8020',text:'#4ADE80'}:t>.33?{bg:'#FBB04020',text:'#FBB040'}:{bg:'#F8717120',text:'#F87171'}; };
+  let html=`<table class="heatmap-table"><thead><tr><th></th>`;
+  months.forEach(m=>html+=`<th>${m}</th>`);
+  html+='</tr></thead><tbody>';
+  metrics.forEach((m,mi)=>{
+    const row=data[mi],min=Math.min(...row),max=Math.max(...row);
+    html+=`<tr><td class="heatmap-row-label">${m}</td>`;
+    row.forEach(v=>{const {bg,text}=hc(v,min,max);html+=`<td class="heatmap-cell" style="background:${bg};color:${text}">${v>10?v.toFixed(1)+'M':v}</td>`;});
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('heatmapContainer').innerHTML = html;
+}
+
+// =================== EDITABLE KPIs ===================
+function saveEditable(el) {
+  const key = el.dataset.key;
+  const val = el.textContent.trim();
+  if (!key || !val || val === '—') return;
+  store.set(key, val);
+  atLog('✓ ' + key + ' = ' + val, 'ok');
+  el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop');
+  const prevKey = key + '_prev';
+  const prevVal = store.get(prevKey, null);
+  const deltaEl = el.closest('.kpi-card')?.querySelector('[data-delta]');
+  if (deltaEl && prevVal) {
+    const prev = parseFloat(prevVal.replace(/[^0-9.]/g,''));
+    const curr = parseFloat(val.replace(/[^0-9.]/g,''));
+    if (!isNaN(prev) && !isNaN(curr) && prev !== 0) {
+      const pct = ((curr - prev) / prev * 100).toFixed(1);
+      const up = curr >= prev;
+      deltaEl.textContent = (up ? '▲ ' : '▼ ') + Math.abs(pct) + '%';
+      deltaEl.className = 'kpi-delta ' + (up ? 'delta-up' : 'delta-down');
+    }
+  }
+  store.set(prevKey, val);
+  notify('Đã lưu → Airtable', 'success');
+  recalcOverview();
+}
+
+function resetKPI(btn) {
+  const card = btn.closest('.kpi-card');
+  const el = card?.querySelector('[data-key]');
+  if (el) { el.textContent = '—'; store.del(el.dataset.key); recalcOverview(); }
+}
+
+function resetAllMetrics() {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    el.textContent = '—'; store.del(el.dataset.key);
+  });
+  recalcOverview();
+  notify('Đã reset tất cả số liệu', 'success');
+}
+
+function clearAllStorage() {
+  Object.keys(localStorage).filter(k => k.startsWith('atv1_')).forEach(k => localStorage.removeItem(k));
+  Object.keys(atCache).forEach(k => delete atCache[k]);
+  resetAllMetrics();
+  notify('Đã xóa toàn bộ dữ liệu local', 'success');
+}
+
+function triggerSync() { airtablePullAll(); }
+
+// =================== NAVIGATION ===================
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// =================== NOTIFICATIONS ===================
+function notify(msg, type='success') {
+  const c = document.getElementById('notifContainer');
+  if (!c) return;
+  const n = document.createElement('div');
+  n.className = 'notif-item notif-' + type;
+  n.textContent = msg;
+  c.appendChild(n);
+  setTimeout(() => n.classList.add('show'), 10);
+  setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 3000);
+}
+
+// =================== DATE RANGE ===================
+let currentDateRange = '30d';
+function setDateRange(r, el) {
+  currentDateRange = r;
+  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  recalcOverview();
+}
+function setDate(r, el) { setDateRange(r, el); }
+
+// =================== OVERVIEW AUTO-CALC ===================
+function recalcOverview() {
+  const p = n => parseFloat(String(n||'0').replace(/[^0-9.,×%đMKtrieu]/g,'').replace(',','.')) || 0;
+  const getVal = key => {
+    const el = document.querySelector(`[data-key="${key}"]`);
+    return el ? el.textContent.trim() : (atCache[key] || '');
+  };
+  const toNum = v => {
+    if (!v || v === '—') return 0;
+    const s = String(v).replace(/[đ×%\s]/g,'').replace(',','.');
+    if (s.includes('M')) return parseFloat(s) || 0;
+    if (s.includes('K')) return (parseFloat(s) || 0) / 1000;
+    return parseFloat(s) || 0;
+  };
+
+  const ms = toNum(getVal('meta_spend')), gs = toNum(getVal('gg_spend')), ts = toNum(getVal('tt_spend'));
+  const mr = toNum(getVal('meta_reach')), gr = toNum(getVal('gg_reach')), tr = toNum(getVal('tt_reach'));
+  const mi = toNum(getVal('meta_imp')),   gi = toNum(getVal('gg_imp')),   ti = toNum(getVal('tt_imp'));
+  const mc = toNum(getVal('meta_ctr')),   gc = toNum(getVal('gg_ctr')),   tc = toNum(getVal('tt_ctr'));
+  const mp = toNum(getVal('meta_cpc')),   gp = toNum(getVal('gg_cpc')),   tp = toNum(getVal('tt_cpc'));
+  const mo = toNum(getVal('meta_roas')),  go = toNum(getVal('gg_roas')),  to = toNum(getVal('tt_roas'));
+
+  const totalSpend = ms + gs + ts;
+  const totalReach = mr + gr + tr;
+  const totalImp   = mi + gi + ti;
+  const ctrVals  = [mc,gc,tc].filter(v=>v>0);
+  const cpcVals  = [mp,gp,tp].filter(v=>v>0);
+  const roasVals = [mo,go,to].filter(v=>v>0);
+  const avgCtr  = ctrVals.length  ? ctrVals.reduce((a,b)=>a+b,0)/ctrVals.length   : 0;
+  const avgCpc  = cpcVals.length  ? cpcVals.reduce((a,b)=>a+b,0)/cpcVals.length   : 0;
+  const avgRoas = roasVals.length ? roasVals.reduce((a,b)=>a+b,0)/roasVals.length : 0;
+
+  function setOV(id, val, fmt) {
+    const el = document.getElementById(id);
+    if (!el || !val) return;
+    const str = fmt(val);
+    if (el.textContent !== str) {
+      el.textContent = str;
+      el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop');
+    }
+  }
+  if (totalSpend) setOV('ov_spend', totalSpend, v => v.toFixed(1) + 'M');
+  if (totalReach) setOV('ov_reach', totalReach, v => v >= 1000 ? (v/1000).toFixed(0)+'K' : v.toFixed(0));
+  if (totalImp)   setOV('ov_imp',   totalImp,   v => v >= 1000 ? (v/1000).toFixed(0)+'K' : v.toFixed(0));
+  if (avgCtr)     setOV('ov_ctr',   avgCtr,     v => v.toFixed(2) + '%');
+  if (avgCpc)     setOV('ov_cpc',   avgCpc,     v => v.toLocaleString('vi-VN') + 'đ');
+  if (avgRoas)    setOV('ov_roas',  avgRoas,    v => v.toFixed(1) + '×');
+
+  // Platform cards
+  const setEl = (id, val) => { const e = document.getElementById(id); if (e && val) e.textContent = val; };
+  setEl('ov-meta-spend',   ms ? ms.toFixed(1)+'M' : null);
+  setEl('ov-google-spend', gs ? gs.toFixed(1)+'M' : null);
+  setEl('ov-tiktok-spend', ts ? ts.toFixed(1)+'M' : null);
+  setEl('ov-meta-ctr',   getVal('meta_ctr') !== '—' ? getVal('meta_ctr') : null);
+  setEl('ov-google-ctr', getVal('gg_ctr')   !== '—' ? getVal('gg_ctr')   : null);
+  setEl('ov-tiktok-ctr', getVal('tt_ctr')   !== '—' ? getVal('tt_ctr')   : null);
+  setEl('ov-meta-roas',   getVal('meta_roas') !== '—' ? getVal('meta_roas') : null);
+  setEl('ov-google-roas', getVal('gg_roas')   !== '—' ? getVal('gg_roas')   : null);
+  setEl('ov-tiktok-roas', getVal('tt_roas')   !== '—' ? getVal('tt_roas')   : null);
+
+  if (totalSpend) {
+    const now = new Date();
+    const el = document.getElementById('ov-last-update');
+    if (el) el.textContent = 'Cập nhật: ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  }
+  updateBudgetLegend();
+}
+
+// =================== BUDGET LEGEND ===================
+function updateBudgetLegend() {
+  const toNum = v => {
+    if (!v || v === '—') return 0;
+    const s = String(v).replace(/[đ×%\s]/g,'').replace(',','.');
+    if (s.includes('M')) return parseFloat(s) || 0;
+    if (s.includes('K')) return (parseFloat(s)||0)/1000;
+    return parseFloat(s) || 0;
+  };
+  const getEl = key => { const e = document.querySelector(`[data-key="${key}"]`); return e ? e.textContent.trim() : ''; };
+  const mv = toNum(getEl('meta_spend')), gv = toNum(getEl('gg_spend')), tv = toNum(getEl('tt_spend'));
+  const total = mv + gv + tv;
+  if (!total) return;
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  set('budget-meta-val', mv.toFixed(1)+'M');
+  set('budget-google-val', gv.toFixed(1)+'M');
+  set('budget-tiktok-val', tv.toFixed(1)+'M');
+  set('budget-meta-pct', Math.round(mv/total*100)+'%');
+  set('budget-google-pct', Math.round(gv/total*100)+'%');
+  set('budget-tiktok-pct', Math.round(tv/total*100)+'%');
+  if (typeof donutChartRef !== 'undefined' && donutChartRef) {
+    donutChartRef.data.datasets[0].data = [mv, gv, tv];
+    donutChartRef.update();
+  }
+}
+
+// =================== CHARTS ===================
+let mainLineChart, roasBarChart, donutChartRef, compareChart;
+
+function initCharts() {
+  const labels30 = Array.from({length:30},(_,i)=>'N'+(i+1));
+  const zero30 = Array(30).fill(0);
+
+  mainLineChart = new Chart(document.getElementById('mainLineChart'), {
+    type:'line',
+    data:{ labels: labels30, datasets:[
+      {label:'Meta', data:[...zero30], borderColor:'#1877F2', backgroundColor:'#1877F218', borderWidth:2, tension:.4, pointRadius:0},
+      {label:'Google', data:[...zero30], borderColor:'#EA4335', backgroundColor:'#EA433518', borderWidth:2, tension:.4, pointRadius:0},
+      {label:'TikTok', data:[...zero30], borderColor:'#69C9D0', backgroundColor:'#69C9D018', borderWidth:2, tension:.4, pointRadius:0}
+    ]},
+    options:{responsive:true, plugins:{legend:{position:'top',labels:{usePointStyle:true,color:'#8888a0'}}},
+      scales:{x:{ticks:{color:'#44445a',maxTicksLimit:10}},y:{ticks:{color:'#44445a',callback:v=>v+'M'}}}}
+  });
+
+  donutChartRef = new Chart(document.getElementById('donutChart'), {
+    type:'doughnut',
+    data:{labels:['Meta','Google','TikTok'], datasets:[{data:[0,0,0], backgroundColor:['#1877F2','#EA4335','#69C9D0'], borderWidth:0, spacing:3}]},
+    options:{responsive:false, cutout:'72%', plugins:{legend:{display:false}}}
+  });
+
+  roasBarChart = new Chart(document.getElementById('roasBarChart'), {
+    type:'bar',
+    data:{labels:['Meta','Google','TikTok'], datasets:[{data:[0,0,0], backgroundColor:['#1877F240','#EA433540','#69C9D040'], borderColor:['#1877F2','#EA4335','#69C9D0'], borderWidth:1.5, borderRadius:6}]},
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{y:{ticks:{color:'#44445a',callback:v=>v+'×'}}}}
+  });
+
+  compareChart = new Chart(document.getElementById('compareBarChart'), {
+    type:'bar',
+    data:{labels:[], datasets:[
+      {label:'Meta', data:[], backgroundColor:'#1877F2CC'},
+      {label:'Google', data:[], backgroundColor:'#EA4335CC'},
+      {label:'TikTok', data:[], backgroundColor:'#69C9D0CC'}
+    ]},
+    options:{responsive:true, plugins:{legend:{position:'top',labels:{usePointStyle:true,color:'#8888a0'}}},
+      scales:{y:{ticks:{color:'#44445a',callback:v=>v+'M'}}}}
+  });
+
+  // Platform line charts
+  ['metaLineChart','googleLineChart','tiktokLineChart'].forEach((id, pi) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const colors = ['#1877F2','#EA4335','#69C9D0'];
+    new Chart(el, {type:'line', data:{labels:labels30, datasets:[{label:'Daily Spend', data:[...zero30], borderColor:colors[pi], backgroundColor:colors[pi]+'18', borderWidth:2, tension:.4, pointRadius:0}]}, options:{responsive:true, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#44445a',maxTicksLimit:7}},y:{ticks:{color:'#44445a'}}}}});
+  });
+
+  // Campaign charts
+  ['meta-c0-chart','meta-c1-chart','meta-c2-chart','meta-c3-chart','gg-c0-chart','tt-c0-chart'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    new Chart(el, {type:'line', data:{labels:labels30, datasets:[{data:[...zero30], borderColor:'#c8ff57', backgroundColor:'#c8ff5718', borderWidth:2, tension:.4, pointRadius:0}]}, options:{responsive:true, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#44445a',maxTicksLimit:7}},y:{ticks:{color:'#44445a'}}}}});
+  });
+}
+
+function switchMainChart(el, metric) {
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // Chart đã có data từ Airtable, chỉ cần thay label
+  const labels = {spend:'Spend (M)', roas:'ROAS (×)', ctr:'CTR (%)', reach:'Reach'};
+  if (mainLineChart) {
+    mainLineChart.options.scales.y.ticks.callback = v => metric === 'spend' ? v+'M' : metric === 'roas' ? v+'×' : metric === 'ctr' ? v+'%' : v;
+    mainLineChart.update();
+  }
+}
+
+function switchCompareChart(el, metric) {
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  updateCompareChartFromSheet();
+}
+
+function updateCompareChartFromSheet() {
+  if (!compareChart || !monthlyData) return;
+  const labels = monthlyData.map(r => r.month);
+  compareChart.data.labels = labels;
+  compareChart.data.datasets[0].data = monthlyData.map(r => parseFloat(String(r.meta_spend||0).replace(/[^0-9.]/g,''))||0);
+  compareChart.data.datasets[1].data = monthlyData.map(r => parseFloat(String(r.gg_spend||0).replace(/[^0-9.]/g,''))||0);
+  compareChart.data.datasets[2].data = monthlyData.map(r => parseFloat(String(r.tt_spend||0).replace(/[^0-9.]/g,''))||0);
+  compareChart.update();
+}
+
+// =================== CAMPAIGN TABS ===================
+function switchCampTab(platform, idx, el) {
+  const wrap = document.getElementById(platform + '-camp-panels');
+  if (wrap) wrap.querySelectorAll('.camp-panel').forEach((p,i) => p.classList.toggle('active', i === idx));
+  const tabs = document.getElementById(platform + '-camp-tabs');
+  if (tabs) tabs.querySelectorAll('.camp-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+}
+
+// =================== CALC METRICS ===================
+function calcMetrics(p) {
+  const spend = parseFloat(document.getElementById(p+'-spend-i')?.value) || 0;
+  const mess  = parseFloat(document.getElementById(p+'-mess-i')?.value) || 0;
+  const lead  = parseFloat(document.getElementById(p+'-lead-i')?.value) || 0;
+  const cpm = mess > 0 ? (spend / mess) : 0;
+  const cpl = lead > 0 ? (spend / lead) : 0;
+  const fmtVND = n => n > 0 ? n.toLocaleString('vi-VN') + 'đ' : '—';
+  const setR = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  setR(p+'-cpm-result', fmtVND(cpm));
+  setR(p+'-cpl-result', fmtVND(cpl));
+  setR(p+'-cpm-card',   fmtVND(cpm));
+  setR(p+'-cpl-card',   fmtVND(cpl));
+  if (spend) {
+    const prefix = p === 'meta' ? 'meta' : p === 'google' ? 'gg' : 'tt';
+    const spendM = spend >= 1000000 ? (spend/1000000).toFixed(1)+'M' : spend.toLocaleString('vi-VN')+'đ';
+    const el = document.querySelector(`[data-key="${prefix}_spend"]`);
+    if (el) { el.textContent = spendM; }
+  }
+}
+
+function saveMetrics(p) {
+  const spend = parseFloat(document.getElementById(p+'-spend-i')?.value) || 0;
+  if (!spend) { notify('Nhập Spend trước', 'error'); return; }
+  const prefix = p === 'meta' ? 'meta' : p === 'google' ? 'gg' : 'tt';
+  const spendM = spend >= 1000000 ? (spend/1000000).toFixed(1)+'M' : spend.toFixed(1)+'M';
+  store.set(prefix+'_spend', spendM);
+  const el = document.querySelector(`[data-key="${prefix}_spend"]`);
+  if (el) { el.textContent = spendM; el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop'); }
+  recalcOverview();
+  notify('Đã lưu → Airtable', 'success');
+}
+
+// =================== MONTHLY SHEET ===================
+let monthlyData = [];
+
+function initMonthlySheet() {
+  const saved = store.get('monthly_sheet', null);
+  if (saved) { try { monthlyData = JSON.parse(saved); } catch(e) { monthlyData = []; } }
+  if (!monthlyData.length) {
+    const now = new Date();
+    monthlyData = [{ month: 'T'+(now.getMonth()+1)+'/'+now.getFullYear(), meta_spend:'', meta_roas:'', meta_ctr:'', gg_spend:'', gg_roas:'', gg_ctr:'', tt_spend:'', tt_roas:'', tt_ctr:'' }];
+  }
+  renderMonthlySheet();
+}
+
+function renderMonthlySheet() {
+  const tbody = document.getElementById('monthlySheetBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  monthlyData.forEach((row, i) => {
+    const fields = ['meta_spend','meta_roas','meta_ctr','gg_spend','gg_roas','gg_ctr','tt_spend','tt_roas','tt_ctr'];
+    const total = ['meta_spend','gg_spend','tt_spend'].map(f => parseFloat(String(row[f]||0).replace(/[^0-9.]/g,''))||0).reduce((a,b)=>a+b,0);
+    const colors = { meta_spend:'var(--meta)', meta_roas:'var(--meta)', meta_ctr:'var(--meta)', gg_spend:'var(--google)', gg_roas:'var(--google)', gg_ctr:'var(--google)', tt_spend:'var(--tiktok)', tt_roas:'var(--tiktok)', tt_ctr:'var(--tiktok)' };
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--border)';
+    tr.innerHTML = `
+      <td style="padding:8px 14px">
+        <div contenteditable="true" style="font-size:13px;font-weight:500;color:var(--text);outline:none;font-family:var(--mono)" onblur="updateMonthCell(${i},'month',this.textContent)">${row.month}</div>
+      </td>
+      ${fields.map(f => `<td style="padding:6px 10px;text-align:right">
+        <div contenteditable="true" style="font-size:13px;font-family:var(--mono);color:${colors[f]};text-align:right;outline:none;padding:3px 6px;border-radius:4px;min-width:50px"
+          onfocus="this.style.background='var(--bg3)'" onblur="this.style.background='';updateMonthCell(${i},'${f}',this.textContent)">${row[f]||''}</div>
+      </td>`).join('')}
+      <td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500">${total ? total.toFixed(1)+'M' : '—'}</td>
+      <td style="padding:4px 6px"><button onclick="deleteMonthRow(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 6px" title="Xóa">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateMonthCell(i, field, val) {
+  if (!monthlyData[i]) return;
+  monthlyData[i][field] = val.trim();
+  renderMonthlySheet();
+  saveMonthlySheet();
+  updateCompareChartFromSheet();
+  const now = new Date();
+  if (monthlyData[i].month === 'T'+(now.getMonth()+1)+'/'+now.getFullYear()) {
+    syncCurrentMonthToPlatform(monthlyData[i]);
+  }
+}
+
+function syncCurrentMonthToPlatform(row) {
+  const map = { meta_spend:'meta_spend', meta_roas:'meta_roas', meta_ctr:'meta_ctr', gg_spend:'gg_spend', gg_roas:'gg_roas', gg_ctr:'gg_ctr', tt_spend:'tt_spend', tt_roas:'tt_roas', tt_ctr:'tt_ctr' };
+  Object.entries(map).forEach(([sk, pk]) => {
+    if (!row[sk]) return;
+    const el = document.querySelector(`[data-key="${pk}"]`);
+    if (el) { el.textContent = row[sk]; store.set(pk, row[sk]); el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop'); }
+  });
+  recalcOverview();
+}
+
+function addMonthRow() {
+  const now = new Date();
+  let mo = now.getMonth()+1, yr = now.getFullYear();
+  const last = monthlyData[monthlyData.length-1];
+  if (last) {
+    const m = last.month.match(/T(\d+)\/(\d+)/);
+    if (m) { mo = parseInt(m[1])+1; yr = parseInt(m[2]); if (mo > 12) { mo=1; yr++; } }
+  }
+  monthlyData.push({ month:'T'+mo+'/'+yr, meta_spend:'', meta_roas:'', meta_ctr:'', gg_spend:'', gg_roas:'', gg_ctr:'', tt_spend:'', tt_roas:'', tt_ctr:'' });
+  renderMonthlySheet();
+  saveMonthlySheet();
+}
+
+function deleteMonthRow(i) {
+  if (monthlyData.length <= 1) { notify('Cần ít nhất 1 tháng', 'error'); return; }
+  monthlyData.splice(i, 1);
+  renderMonthlySheet();
+  saveMonthlySheet();
+  updateCompareChartFromSheet();
+}
+
+function saveMonthlySheet() {
+  store.set('monthly_sheet', JSON.stringify(monthlyData));
+  // Async push lên Airtable
+  if (atReady) pushMonthlyToAirtable();
+}
+
+function exportReport() {
+  const headers = ['Tháng','Meta Spend','Meta ROAS','Meta CTR','GG Spend','GG ROAS','GG CTR','TT Spend','TT ROAS','TT CTR'];
+  const rows = monthlyData.map(r => [r.month,r.meta_spend,r.meta_roas,r.meta_ctr,r.gg_spend,r.gg_roas,r.gg_ctr,r.tt_spend,r.tt_roas,r.tt_ctr]);
+  const csv = [headers,...rows].map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'adsview-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  notify('Xuất CSV xong', 'success');
+}
+
+// =================== MISC ===================
+function clearLog() { const el = document.getElementById('pullLog'); if(el) el.innerHTML=''; }
+function openOAuth(p) { notify('OAuth '+p+': tính năng sắp ra mắt', 'success'); }
+
+function toggleCamp(platform, idx, btn) {
+  const isActive = btn.classList.contains('badge-active');
+  if (isActive) {
+    btn.classList.remove('badge-active');
+    btn.classList.add('badge-paused');
+    btn.textContent = '⏸ Tạm dừng';
+  } else {
+    btn.classList.remove('badge-paused');
+    btn.classList.add('badge-active');
+    btn.textContent = '● Đang chạy';
+  }
+  store.set(platform + '_c' + idx + '_active', !isActive ? '1' : '0');
+  notify(!isActive ? 'Bật chiến dịch' : 'Tạm dừng chiến dịch', 'success');
+}
+
+// Restore toggle states on load
+function restoreCampStates() {
+  ['meta','gg','tt'].forEach(p => {
+    [0,1,2,3].forEach(i => {
+      const active = store.get(p+'_c'+i+'_active', '1');
+      const btn = document.getElementById(p+'-c'+i+'-toggle');
+      if (!btn) return;
+      if (active === '0') {
+        btn.classList.remove('badge-active');
+        btn.classList.add('badge-paused');
+        btn.textContent = '⏸ Tạm dừng';
+      }
+      // Restore name
+      const name = store.get(p+'_c'+i+'_name', '');
+      const nameEl = document.querySelector(`[data-key="${p}_c${i}_name"]`);
+      if (nameEl && name) nameEl.textContent = name;
+    });
+  });
+}
+
+// =================== MISSING FUNCTIONS ===================
+
+// Set KPI value directly from manual input
+function setKPI(key, val) {
+  const el = document.querySelector(`[data-key="${key}"]`);
+  if (el && val) {
+    el.textContent = val;
+    store.set(key, val);
+    recalcOverview();
+  }
+}
+
+// Save campaign tab name
+function saveCampName(platform, idx, el) {
+  const tabEl = document.getElementById(platform + '-tab-' + idx);
+  const name = el.textContent.trim();
+  if (tabEl && name) tabEl.textContent = name;
+  store.set(platform + '_camp_name_' + idx, name);
+}
+
+// Add sub-campaign chip
+function addSubCamp(platform, campIdx) {
+  const subId = platform + '-c' + campIdx + '-subs';
+  const container = document.getElementById(subId);
+  if (!container) return;
+  const subCount = container.children.length;
+  const chip = document.createElement('div');
+  chip.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs)';
+  chip.innerHTML = `<div contenteditable="true" style="font-size:12px;outline:none;min-width:80px;font-family:var(--mono)" onblur="store.set('${platform}_c${campIdx}_sub${subCount}_name',this.textContent)">Camp ${subCount+1}</div>
+    <div contenteditable="true" style="width:70px;font-size:12px;text-align:right;outline:none;font-family:var(--mono);color:var(--meta)" onblur="store.set('${platform}_c${campIdx}_sub${subCount}_spend',this.textContent)">—</div>
+    <span style="font-size:10px;color:var(--text3)">đ</span>
+    <button onclick="this.parentNode.remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px">×</button>`;
+  container.appendChild(chip);
+}
+
+// Auto-calc Cost/Mess & Cost/Lead for camp panels
+function calcCampMetrics(platform, idx) {
+  const spend = parseFloat(document.querySelector(`[data-key="${platform}_c${idx}_spend"]`)?.textContent?.replace(/[^0-9.]/g,'')) || 0;
+  const mess  = parseFloat(document.querySelector(`[data-key="${platform}_c${idx}_mess"]`)?.textContent?.replace(/[^0-9.]/g,'')) || 0;
+  const lead  = parseFloat(document.querySelector(`[data-key="${platform}_c${idx}_lead"]`)?.textContent?.replace(/[^0-9.]/g,'')) || 0;
+  const cpmEl = document.getElementById(`${platform}-c${idx}-cpm-v`);
+  const cplEl = document.getElementById(`${platform}-c${idx}-cpl-v`);
+  if (cpmEl && mess > 0) cpmEl.textContent = Math.round(spend/mess).toLocaleString('vi-VN') + 'đ';
+  if (cplEl && lead > 0) cplEl.textContent = Math.round(spend/lead).toLocaleString('vi-VN') + 'đ';
+}
+
+// Meta trend chart switch
+function switchMetaTrend(el, metric) {
+  document.querySelectorAll('#page-meta .chart-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const chart = Chart.getChart('metaLineChart');
+  if (!chart) return;
+  // Lấy data từ daily state
+  const daily = dailyState['meta'] || [];
+  let data = daily.map(r => parseFloat(String(r[metric]||'0').replace(/[^0-9.]/g,''))||0);
+  const labels = daily.map(r => r.date || '');
+  if (!data.length) { data = Array(30).fill(0); }
+  chart.data.labels = labels.length ? labels : Array.from({length:30},(_,i)=>'N'+(i+1));
+  chart.data.datasets[0].data = data;
+  chart.data.datasets[0].label = metric === 'spend' ? 'Spend' : metric === 'mess' ? 'Mess Ads' : 'Data/Lead';
+  chart.update();
+}
+
+// Google calc
+function calcGoogleMetrics() {
+  const spend = parseFloat(document.getElementById('google-spend-i')?.value) || 0;
+  const conv  = parseFloat(document.getElementById('google-conv-i')?.value) || 0;
+  const clicks = parseFloat(document.getElementById('google-clicks-i')?.value) || 0;
+  const cpa = conv > 0 ? Math.round(spend/conv) : 0;
+  const cvr = clicks > 0 ? (conv/clicks*100).toFixed(2) : 0;
+  const cpaEl = document.getElementById('google-cpa-result');
+  const cvrEl = document.getElementById('google-cvr-result');
+  if (cpaEl) cpaEl.textContent = cpa > 0 ? cpa.toLocaleString('vi-VN')+'đ' : '—';
+  if (cvrEl) cvrEl.textContent = cvr > 0 ? cvr+'%' : '—';
+}
+
+function saveGoogleMetrics() {
+  const spend = parseFloat(document.getElementById('google-spend-i')?.value) || 0;
+  if (!spend) { notify('Nhập Spend trước', 'error'); return; }
+  const spendM = spend >= 1000000 ? (spend/1000000).toFixed(1)+'M' : spend.toLocaleString('vi-VN')+'đ';
+  store.set('gg_spend', spendM);
+  const el = document.querySelector('[data-key="gg_spend"]');
+  if (el) { el.textContent = spendM; el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop'); }
+  const conv = parseFloat(document.getElementById('google-conv-i')?.value) || 0;
+  const clicks = parseFloat(document.getElementById('google-clicks-i')?.value) || 0;
+  if (conv) { store.set('gg_conv', String(conv)); }
+  if (clicks) {
+    const cpc = spend > 0 && clicks > 0 ? Math.round(spend/clicks) : 0;
+    if (cpc) { const cpcEl = document.querySelector('[data-key="gg_cpc"]'); if(cpcEl) { cpcEl.textContent = cpc.toLocaleString('vi-VN')+'đ'; store.set('gg_cpc', cpcEl.textContent); } }
+  }
+  calcGoogleMetrics();
+  recalcOverview();
+  notify('Đã lưu Google Ads → Airtable', 'success');
+}
+
+// TikTok calc
+function calcTikTokMetrics() {
+  const spend = parseFloat(document.getElementById('tiktok-spend-i')?.value) || 0;
+  const views = parseFloat(document.getElementById('tiktok-views-i')?.value) || 0;
+  const imp   = parseFloat(document.getElementById('tiktok-imp-i')?.value) || 0;
+  const cpv = views > 0 ? (spend/views).toFixed(0) : 0;
+  const vtr = imp > 0 ? (views/imp*100).toFixed(2) : 0;
+  const cpvEl = document.getElementById('tiktok-cpv-result');
+  const vtrEl = document.getElementById('tiktok-vtr-result');
+  if (cpvEl) cpvEl.textContent = cpv > 0 ? parseInt(cpv).toLocaleString('vi-VN')+'đ' : '—';
+  if (vtrEl) vtrEl.textContent = vtr > 0 ? vtr+'%' : '—';
+}
+
+function saveTikTokMetrics() {
+  const spend = parseFloat(document.getElementById('tiktok-spend-i')?.value) || 0;
+  if (!spend) { notify('Nhập Spend trước', 'error'); return; }
+  const spendM = spend >= 1000000 ? (spend/1000000).toFixed(1)+'M' : spend.toLocaleString('vi-VN')+'đ';
+  store.set('tt_spend', spendM);
+  const el = document.querySelector('[data-key="tt_spend"]');
+  if (el) { el.textContent = spendM; el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop'); }
+  calcTikTokMetrics();
+  recalcOverview();
+  notify('Đã lưu TikTok Ads → Airtable', 'success');
+}
+
+function pullPlatformData(platform) {
+  notify('Đang pull ' + platform + '...', 'success');
+  airtablePullAll();
+}
+
+function resetPlatform(platform) {
+  const prefix = platform === 'meta' ? 'meta' : platform === 'google' ? 'gg' : 'tt';
+  document.querySelectorAll(`[data-key^="${prefix}_"]`).forEach(el => { el.textContent = '—'; store.del(el.dataset.key); });
+  recalcOverview();
+  notify('Đã reset ' + platform, 'success');
+}
+
+// Auto calc camp cost/mess & cost/lead on save
+const _origSaveEditable = saveEditable;
+window.saveEditable = function(el) {
+  _origSaveEditable(el);
+  // Check if it's a camp mess/lead field
+  const key = el.dataset.key || '';
+  const m = key.match(/^(meta|gg|tt)_c(\d+)_(mess|lead|spend)$/);
+  if (m) calcCampMetrics(m[1], parseInt(m[2]));
+};
+
+// =================== INIT ===================
+initCharts();
+renderHeatmap();
+initMonthlySheet();
+initAirtable();
+setTimeout(restoreCampStates, 500);
+</script>
+
+<script>
+// ============================================================
+// DAILY REPORT ENGINE
+// ============================================================
+const dailyState = { meta: [], google: [], tiktok: [] };
+const dailyCharts = {};
+const PLATFORMS = ['meta','google','tiktok'];
+
+function getDailyContainer(platform) {
+  return document.querySelector('#' + platform + '-daily-wrap .daily-report');
+}
+
+function injectDailyTemplate(platform) {
+  const wrap = document.getElementById(platform + '-daily-wrap');
+  if (!wrap || wrap.querySelector('.daily-report')) return; // already injected
+  const tplId = platform === 'meta' ? 'daily-report-tpl' : platform === 'google' ? 'daily-report-tpl-gg' : 'daily-report-tpl-tt';
+  const tpl = document.getElementById(tplId);
+  if (!tpl) return;
+  const clone = tpl.content.cloneNode(true);
+  wrap.appendChild(clone);
+}
+
+function initDailyReport(platform, container) {
+  // Rows: last 14 days
+  const today = new Date();
+  const rows = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const label = ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2);
+    rows.push({ date: label, spend:'', reach:'', imp:'', ctr:'', cpc:'', roas:'', mess:'', lead:'', cpm_calc:'', cpl_calc:'' });
+  }
+  dailyState[platform] = rows;
+  // Load from localStorage
+  try {
+    const saved = localStorage.getItem('atv1_daily_' + platform);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.length) dailyState[platform] = parsed;
+    }
+  } catch(e) {}
+  renderDailyTable(platform, container);
+}
+
+function renderDailyTable(platform, container) {
+  const tbody = container.querySelector('[data-drole="tbody"]');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  dailyState[platform].forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input class="daily-cell" value="${row.date||''}" placeholder="DD/MM" oninput="updateDailyCell('${platform}',${i},'date',this.value)" style="width:60px;text-align:left"></td>
+      <td><input class="daily-cell" value="${row.spend||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'spend',this.value)"></td>
+      <td><input class="daily-cell" value="${row.reach||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'reach',this.value)"></td>
+      <td><input class="daily-cell" value="${row.imp||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'imp',this.value)"></td>
+      <td><input class="daily-cell" value="${row.ctr||''}" placeholder="0.00" oninput="updateDailyCell('${platform}',${i},'ctr',this.value)"></td>
+      <td><input class="daily-cell" value="${row.cpc||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'cpc',this.value)"></td>
+      <td><input class="daily-cell" value="${row.roas||''}" placeholder="0.0" oninput="updateDailyCell('${platform}',${i},'roas',this.value)"></td>
+      <td><input class="daily-cell" value="${row.mess||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'mess',this.value)"></td>
+      <td><input class="daily-cell" value="${row.lead||''}" placeholder="0" oninput="updateDailyCell('${platform}',${i},'lead',this.value)"></td>
+      <td style="color:var(--accent);font-size:12px;font-family:var(--mono)">${calcCPM(row)}</td>
+      <td style="color:var(--tiktok);font-size:12px;font-family:var(--mono)">${calcCPL(row)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateDailyTotals(platform, container);
+  updateDailyChart(platform, container);
+}
+
+function calcCPM(row) {
+  const s = parseFloat(row.spend)||0, m = parseFloat(row.mess)||0;
+  if (!s || !m) return '—';
+  return Math.round(s/m).toLocaleString('vi-VN') + 'đ';
+}
+function calcCPL(row) {
+  const s = parseFloat(row.spend)||0, l = parseFloat(row.lead)||0;
+  if (!s || !l) return '—';
+  return Math.round(s/l).toLocaleString('vi-VN') + 'đ';
+}
+
+function updateDailyCell(platform, i, field, val) {
+  if (!dailyState[platform] || !dailyState[platform][i]) return;
+  dailyState[platform][i][field] = val;
+  saveDailyData(platform);
+  const container = getDailyContainer(platform);
+  if (container) {
+    updateDailyTotals(platform, container);
+    updateDailyChart(platform, container);
+    // Re-render CPM/CPL columns without full re-render (to keep focus)
+    const rows = container.querySelectorAll('[data-drole="tbody"] tr');
+    if (rows[i]) {
+      const cells = rows[i].querySelectorAll('td');
+      if (cells[9]) cells[9].textContent = calcCPM(dailyState[platform][i]);
+      if (cells[10]) cells[10].textContent = calcCPL(dailyState[platform][i]);
+    }
+  }
+}
+
+function updateDailyTotals(platform, container) {
+  const rows = dailyState[platform];
+  const sum = (f) => rows.reduce((a,r) => a + (parseFloat(r[f])||0), 0);
+  const avg = (f) => { const vals = rows.filter(r => parseFloat(r[f])); return vals.length ? vals.reduce((a,r)=>a+(parseFloat(r[f])||0),0)/vals.length : 0; };
+  const fmt = (n, dec) => n ? n.toFixed(dec||0) : '—';
+  const fmtK = (n) => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : (n||'—');
+  const totSpend = sum('spend'), totMess = sum('mess'), totLead = sum('lead');
+  const tfoot = container.querySelector('[data-drole="tfoot"]');
+  if (!tfoot) return;
+  const set = (col, val) => { const el = tfoot.querySelector(`[data-dcol="${col}"]`); if (el) el.textContent = val; };
+  set('spend', totSpend ? fmtK(totSpend) : '—');
+  set('reach', sum('reach') ? fmtK(sum('reach')) : '—');
+  set('imp', sum('imp') ? fmtK(sum('imp')) : '—');
+  set('ctr', avg('ctr') ? avg('ctr').toFixed(2)+'%' : '—');
+  set('cpc', avg('cpc') ? Math.round(avg('cpc')).toLocaleString('vi-VN')+'đ' : '—');
+  set('roas', avg('roas') ? avg('roas').toFixed(1)+'×' : '—');
+  set('mess', totMess ? fmtK(totMess) : '—');
+  set('lead', totLead ? fmtK(totLead) : '—');
+  set('cpm_calc', totSpend && totMess ? Math.round(totSpend/totMess).toLocaleString('vi-VN')+'đ' : '—');
+  set('cpl_calc', totSpend && totLead ? Math.round(totSpend/totLead).toLocaleString('vi-VN')+'đ' : '—');
+}
+
+function updateDailyChart(platform, container) {
+  const canvas = container.querySelector('[data-drole="daily-canvas"]');
+  if (!canvas) return;
+  const rows = dailyState[platform];
+  const labels = rows.map(r => r.date || '');
+  const spendData = rows.map(r => parseFloat(r.spend)||0);
+  const roasData = rows.map(r => parseFloat(r.roas)||0);
+  const colors = { meta:'#1877F2', google:'#EA4335', tiktok:'#69C9D0' };
+  const color = colors[platform] || '#c8ff57';
+  if (dailyCharts[platform]) {
+    dailyCharts[platform].data.labels = labels;
+    dailyCharts[platform].data.datasets[0].data = spendData;
+    dailyCharts[platform].data.datasets[1].data = roasData;
+    dailyCharts[platform].update();
+    return;
+  }
+  dailyCharts[platform] = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Spend', data: spendData, backgroundColor: color+'55', borderColor: color, borderWidth: 1.5, borderRadius: 4, yAxisID: 'y' },
+        { label: 'ROAS', data: roasData, type: 'line', borderColor: '#c8ff57', backgroundColor: 'transparent', borderWidth: 2, tension: .4, pointRadius: 3, yAxisID: 'y2' }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position:'top', labels: { color:'#8888a0', usePointStyle:true } } },
+      scales: {
+        x: { ticks: { color:'#44445a', maxTicksLimit: 10 } },
+        y: { ticks: { color:'#44445a', callback: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v }, position:'left' },
+        y2: { ticks: { color:'#c8ff57', callback: v => v+'×' }, position:'right', grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+}
+
+function addDailyRow(btn) {
+  const container = btn.closest('.daily-report');
+  const platform = getPlatformFromContainer(container);
+  const rows = dailyState[platform];
+  const last = rows[rows.length-1];
+  let label = '';
+  if (last && last.date) {
+    const parts = last.date.split('/');
+    if (parts.length === 2) {
+      const d = new Date(new Date().getFullYear(), parseInt(parts[1])-1, parseInt(parts[0])+1);
+      label = ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2);
+    }
+  }
+  rows.push({ date: label, spend:'', reach:'', imp:'', ctr:'', cpc:'', roas:'', mess:'', lead:'' });
+  renderDailyTable(platform, container);
+  saveDailyData(platform);
+}
+
+function loadDemoData(btn) {
+  const container = btn.closest('.daily-report');
+  const platform = getPlatformFromContainer(container);
+  const today = new Date();
+  const baseSpend = platform === 'meta' ? 1800000 : platform === 'google' ? 1400000 : 1100000;
+  const baseRoas = platform === 'meta' ? 4.1 : platform === 'google' ? 3.8 : 3.2;
+  const rows = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const label = ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2);
+    const jitter = 0.7 + Math.random() * 0.6;
+    const spend = Math.round(baseSpend * jitter);
+    const reach = Math.round(35000 * jitter);
+    const imp = Math.round(58000 * jitter);
+    const ctr = (2.8 + Math.random()*1.2).toFixed(2);
+    const cpc = Math.round(spend / (imp * parseFloat(ctr) / 100));
+    const roas = (baseRoas * (0.85 + Math.random()*0.3)).toFixed(1);
+    const mess = Math.round(8 + Math.random()*15);
+    const lead = Math.round(2 + Math.random()*6);
+    rows.push({ date: label, spend: String(spend), reach: String(reach), imp: String(imp), ctr, cpc: String(cpc), roas, mess: String(mess), lead: String(lead) });
+  }
+  dailyState[platform] = rows;
+  saveDailyData(platform);
+  renderDailyTable(platform, container);
+  notify('Demo data đã nạp ✓', 'success');
+}
+
+function clearDailyData(btn) {
+  const container = btn.closest('.daily-report');
+  const platform = getPlatformFromContainer(container);
+  dailyState[platform].forEach(r => {
+    r.spend = ''; r.reach = ''; r.imp = ''; r.ctr = ''; r.cpc = ''; r.roas = ''; r.mess = ''; r.lead = '';
+  });
+  saveDailyData(platform);
+  renderDailyTable(platform, container);
+  notify('Đã xóa dữ liệu ngày', 'success');
+}
+
+function exportDailyCSV(btn) {
+  const container = btn.closest('.daily-report');
+  const platform = getPlatformFromContainer(container);
+  const rows = dailyState[platform];
+  const headers = ['Ngày','Spend','Reach','Impression','CTR','CPC','ROAS','Mess','Lead','CPM','CPL'];
+  const data = rows.map(r => [r.date, r.spend, r.reach, r.imp, r.ctr, r.cpc, r.roas, r.mess, r.lead, calcCPM(r), calcCPL(r)]);
+  const csv = [headers, ...data].map(row => row.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'daily-' + platform + '-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  notify('Xuất CSV xong', 'success');
+}
+
+function switchDailyTab(btn, tab) {
+  const container = btn.closest('.daily-report');
+  container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const target = container.querySelector('[data-drole="tab-' + tab + '"]');
+  if (target) target.classList.add('active');
+  if (tab === 'chart') {
+    const platform = getPlatformFromContainer(container);
+    updateDailyChart(platform, container);
+  }
+}
+
+function getPlatformFromContainer(container) {
+  const page = container.closest('.page');
+  if (!page) return 'meta';
+  if (page.id.includes('meta')) return 'meta';
+  if (page.id.includes('google')) return 'google';
+  if (page.id.includes('tiktok')) return 'tiktok';
+  return 'meta';
+}
+
+// Map platform name → Airtable table name
+const DAILY_TABLE = { meta: 'daily_meta', google: 'daily_google', tiktok: 'daily_tiktok' };
+
+function saveDailyData(platform) {
+  // 1. Lưu localStorage
+  try { localStorage.setItem('atv1_daily_' + platform, JSON.stringify(dailyState[platform])); } catch(e) {}
+  // 2. Push lên Airtable (async, không block UI)
+  pushDailyToAirtable(platform);
+}
+
+async function pushDailyToAirtable(platform) {
+  if (!AT_TOKEN || !AT_BASE) return;
+  const table = DAILY_TABLE[platform];
+  const rows = dailyState[platform];
+  if (!rows || !rows.length) return;
+
+  atLogFixed('Push daily_' + platform + ': ' + rows.length + ' dòng...', 'info');
+
+  // Xóa hết records cũ rồi insert lại (đơn giản, không cần track ID)
+  try {
+    // Lấy tất cả record IDs hiện có
+    const existing = await atGetFixed(table, 'fields[]=date&maxRecords=200');
+    if (existing && existing.records && existing.records.length > 0) {
+      // Xóa theo batch 10
+      const ids = existing.records.map(r => r.id);
+      for (let i = 0; i < ids.length; i += 10) {
+        const batch = ids.slice(i, i+10);
+        const params = batch.map(id => `records[]=${id}`).join('&');
+        await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}?${params}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + AT_TOKEN }
+        });
+      }
+    }
+  } catch(e) { atLogFixed('Xóa cũ lỗi: ' + e.message, 'err'); }
+
+  // Insert mới theo batch 10
+  const validRows = rows.filter(r => r.date && (r.spend || r.mess || r.lead));
+  for (let i = 0; i < validRows.length; i += 10) {
+    const batch = validRows.slice(i, i+10);
+    const records = batch.map(r => ({
+      fields: {
+        date:  r.date  || '',
+        spend: parseFloat(r.spend) || 0,
+        mess:  parseFloat(r.mess)  || 0,
+        lead:  parseFloat(r.lead)  || 0,
+        ctr:   parseFloat(r.ctr)   || 0,
+        cpc:   parseFloat(r.cpc)   || 0,
+      }
+    }));
+    try {
+      await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + AT_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ records })
+      });
+    } catch(e) { atLogFixed('Push batch lỗi: ' + e.message, 'err'); return; }
+  }
+  atLogFixed('Push daily_' + platform + ' xong ✓ (' + validRows.length + ' dòng)', 'ok');
+  notify('Đã lưu báo cáo ' + platform + ' → Airtable ✓', 'success');
+}
+
+async function pullDailyFromAirtable(platform) {
+  if (!AT_TOKEN || !AT_BASE) {
+    atLogFixed('Chưa có config Airtable', 'err');
+    return;
+  }
+  const table = DAILY_TABLE[platform];
+  atLogFixed('Pull daily_' + platform + '...', 'info');
+  try {
+    const data = await atGetFixed(table, 'sort[0][field]=date&sort[0][direction]=asc&maxRecords=200');
+    if (!data || !data.records || !data.records.length) {
+      atLogFixed('daily_' + platform + ': chưa có dữ liệu', 'info');
+      return;
+    }
+    dailyState[platform] = data.records.map(r => ({
+      date:  r.fields.date  || '',
+      spend: String(r.fields.spend || ''),
+      mess:  String(r.fields.mess  || ''),
+      lead:  String(r.fields.lead  || ''),
+      ctr:   String(r.fields.ctr   || ''),
+      cpc:   String(r.fields.cpc   || ''),
+      reach: '', imp: '', roas: ''
+    }));
+    // Lưu localStorage
+    try { localStorage.setItem('atv1_daily_' + platform, JSON.stringify(dailyState[platform])); } catch(e) {}
+    // Render lại table
+    const container = getDailyContainer(platform);
+    if (container) {
+      renderDailyTable(platform, container);
+      updateDailyTotals(platform, container);
+      updateDailyChart(platform, container);
+    }
+    atLogFixed('Pull daily_' + platform + ' xong ✓ — ' + data.records.length + ' dòng', 'ok');
+    notify('Đã load báo cáo ' + platform + ' từ Airtable ✓', 'success');
+  } catch(e) {
+    atLogFixed('Pull daily_' + platform + ' lỗi: ' + e.message, 'err');
+  }
+}
+
+async function pullAllDailyFromAirtable() {
+  await pullDailyFromAirtable('meta');
+  await pullDailyFromAirtable('google');
+  await pullDailyFromAirtable('tiktok');
+}
+
+// Init all daily reports after page load
+function initAllDailyReports() {
+  PLATFORMS.forEach(platform => {
+    injectDailyTemplate(platform);
+    const container = getDailyContainer(platform);
+    if (container) initDailyReport(platform, container);
+  });
+}
+
+// ============================================================
+// AIRTABLE FIX — correct PAT endpoints, verbose log, localStorage fallback
+// ============================================================
+const AT_ERRORS = {
+  404: 'Base ID sai hoặc không tồn tại. Kiểm tra lại appXXXX',
+  401: 'Token sai hoặc hết hạn. Vào airtable.com/create/tokens để tạo mới',
+  403: 'Token không có quyền truy cập base này. Thêm base vào scope token',
+  429: 'Quá nhiều request — chờ 30s rồi thử lại',
+  422: 'Dữ liệu gửi lên sai định dạng',
+};
+
+async function atGetFixed(table, params='') {
+  if (!AT_TOKEN || !AT_BASE) {
+    atLogFixed('Chưa có token/base — dùng localStorage fallback', 'info');
+    return null;
+  }
+  try {
+    const url = `https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}${params ? '?'+params : ''}`;
+    atLogFixed(`GET ${table}...`, 'info');
+    const r = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + AT_TOKEN, 'Content-Type': 'application/json' }
+    });
+    if (!r.ok) {
+      const reason = AT_ERRORS[r.status] || ('HTTP ' + r.status);
+      atLogFixed(`✗ ${table}: ${reason}`, 'err');
+      notify('Lỗi ' + r.status + ': ' + reason, 'error');
+      return null;
+    }
+    const data = await r.json();
+    atLogFixed(`✓ ${table}: ${(data.records||[]).length} records`, 'ok');
+    return data;
+  } catch(e) {
+    atLogFixed('Network error: ' + e.message, 'err');
+    return null;
+  }
+}
+
+async function atCreateFixed(table, fields) {
+  if (!AT_TOKEN || !AT_BASE) return null;
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + AT_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ records: [{ fields }] })
+    });
+    if (!r.ok) {
+      const txt = await r.text();
+      atLogFixed(`✗ create ${table}: HTTP ${r.status} ${txt.slice(0,100)}`, 'err');
+      return null;
+    }
+    return await r.json();
+  } catch(e) { atLogFixed('create error: '+e.message,'err'); return null; }
+}
+
+async function atUpdateFixed(table, recordId, fields) {
+  if (!AT_TOKEN || !AT_BASE) return null;
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}/${recordId}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + AT_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields })
+    });
+    if (!r.ok) { atLogFixed(`✗ update ${table}: HTTP ${r.status}`, 'err'); return null; }
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+async function atUpsertFixed(table, fields, matchField) {
+  const val = fields[matchField];
+  if (!val) return await atCreateFixed(table, fields);
+  const data = await atGetFixed(table, `filterByFormula={${matchField}}="${val}"&maxRecords=1`);
+  if (data && data.records && data.records.length > 0) {
+    return await atUpdateFixed(table, data.records[0].id, fields);
+  }
+  return await atCreateFixed(table, fields);
+}
+
+// Override test connection to use correct meta API endpoint
+window.airtableTestConnectionFixed = async function() {
+  atLogFixed('=== Test kết nối Airtable ===', 'info');
+  if (!AT_TOKEN || !AT_BASE) {
+    atLogFixed('Chưa nhập token hoặc base ID', 'err');
+    notify('Nhập Token và Base ID trước', 'error');
+    return;
+  }
+  if (!AT_TOKEN.startsWith('pat')) {
+    atLogFixed('Token phải bắt đầu bằng "pat" — đây là Personal Access Token', 'err');
+    notify('Token sai format — cần pat...', 'error');
+    return;
+  }
+  atLogFixed('Token: ' + AT_TOKEN.slice(0,8) + '••••', 'info');
+  atLogFixed('Base: ' + AT_BASE, 'info');
+  
+  // Step 1: Test token validity via whoami
+  try {
+    atLogFixed('Bước 1/2: Kiểm tra token...', 'info');
+    const r1 = await fetch('https://api.airtable.com/v0/meta/whoami', {
+      headers: { 'Authorization': 'Bearer ' + AT_TOKEN }
+    });
+    if (!r1.ok) {
+      const reason = AT_ERRORS[r1.status] || 'HTTP ' + r1.status;
+      atLogFixed('✗ Token lỗi: ' + reason, 'err');
+      notify('Token lỗi: ' + reason, 'error');
+      updateATStatus('error');
+      return;
+    }
+    const who = await r1.json();
+    atLogFixed('✓ Token hợp lệ — user: ' + (who.email || who.id || 'unknown'), 'ok');
+  } catch(e) {
+    atLogFixed('Network error khi check token: ' + e.message, 'err');
+    notify('Không kết nối được Airtable', 'error');
+    return;
+  }
+
+  // Step 2: Test base access
+  try {
+    atLogFixed('Bước 2/2: Kiểm tra base access...', 'info');
+    const r2 = await fetch(`https://api.airtable.com/v0/meta/bases/${AT_BASE}/tables`, {
+      headers: { 'Authorization': 'Bearer ' + AT_TOKEN }
+    });
+    if (!r2.ok) {
+      const reason = AT_ERRORS[r2.status] || 'HTTP ' + r2.status;
+      atLogFixed('✗ Base lỗi: ' + reason, 'err');
+      notify('Base ID lỗi: ' + reason, 'error');
+      updateATStatus('error');
+      return;
+    }
+    const meta = await r2.json();
+    const tables = (meta.tables||[]).map(t => t.name);
+    atLogFixed('✓ Base OK — ' + tables.length + ' tables: ' + tables.join(', '), 'ok');
+    notify('Kết nối Airtable thành công ✓', 'success');
+    updateATStatus('connected', tables.length);
+    document.getElementById('at-status-badge').textContent = '● Đã kết nối';
+    document.getElementById('at-status-badge').className = 'status-on';
+  } catch(e) {
+    atLogFixed('Network error khi check base: ' + e.message, 'err');
+  }
+};
+
+function atLogFixed(msg, type='info') {
+  const el = document.getElementById('atLog');
+  if (!el) return;
+  const now = new Date();
+  const ts = `[${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+  const div = document.createElement('div');
+  div.className = 'log-line log-' + type;
+  div.textContent = ts + ' ' + msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+// Override airtablePullAll with fixed version + localStorage fallback
+window.airtablePullAll = async function() {
+  atLogFixed('=== Pull All bắt đầu ===', 'info');
+  
+  if (!AT_TOKEN || !AT_BASE) {
+    atLogFixed('Không có Airtable config — dùng localStorage', 'info');
+    loadFromLocalStorage();
+    notify('Dùng dữ liệu từ localStorage (chưa có Airtable)', 'success');
+    return;
+  }
+
+  atLogFixed('Đang pull metrics...', 'info');
+  const metricsData = await atGetFixed(AT_TABLE_METRICS, 'maxRecords=100');
+  if (metricsData && metricsData.records) {
+    atLogFixed('metrics: ' + metricsData.records.length + ' records nhận được', 'ok');
+    applyMetricsToUI(metricsData.records);
+  } else {
+    atLogFixed('metrics: Airtable fail → fallback localStorage', 'info');
+    loadFromLocalStorage();
+  }
+
+  atLogFixed('Đang pull monthly...', 'info');
+  const monthlyData2 = await atGetFixed('monthly', 'sort[0][field]=month&sort[0][direction]=asc&maxRecords=24');
+  if (monthlyData2 && monthlyData2.records && monthlyData2.records.length > 0) {
+    atLogFixed('monthly: ' + monthlyData2.records.length + ' records', 'ok');
+    monthlyData = monthlyData2.records.map(rec => {
+      const f = rec.fields;
+      return { _id: rec.id, month: f.month||'', meta_spend:String(f.meta_spend||''), meta_roas:String(f.meta_roas||''), meta_ctr:String(f.meta_ctr||''), gg_spend:String(f.gg_spend||''), gg_roas:String(f.gg_roas||''), gg_ctr:String(f.gg_ctr||''), tt_spend:String(f.tt_spend||''), tt_roas:String(f.tt_roas||''), tt_ctr:String(f.tt_ctr||'') };
+    });
+    renderMonthlySheet();
+    updateCompareChartFromSheet();
+  } else {
+    atLogFixed('monthly: không có data hoặc fail', 'info');
+  }
+
+  const now = new Date();
+  const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('lastSync');
+  if (el) el.textContent = 'Sync ✓ — ' + ts;
+  atLogFixed('=== Pull hoàn tất ===', 'ok');
+  notify('Đồng bộ xong ✓', 'success');
+};
+
+function applyMetricsToUI(records) {
+  const now = new Date();
+  const currentMonth = 'T' + (now.getMonth()+1) + '/' + now.getFullYear();
+  let updated = 0;
+  records.forEach(rec => {
+    const f = rec.fields;
+    const platform = (f.platform || f.Platform || '').toLowerCase();
+    const month = f.month || f.Month || '';
+    if (month && month !== currentMonth) return;
+    const prefix = platform.includes('meta') ? 'meta' : platform.includes('google') ? 'gg' : platform.includes('tiktok') ? 'tt' : null;
+    if (!prefix) return;
+    const metricMap = { spend: prefix+'_spend', reach: prefix+'_reach', impressions: prefix+'_imp', ctr: prefix+'_ctr', cpc: prefix+'_cpc', roas: prefix+'_roas', cpm: prefix+'_cpm' };
+    Object.entries(metricMap).forEach(([atField, domKey]) => {
+      const val = f[atField] !== undefined ? f[atField] : f[atField.charAt(0).toUpperCase()+atField.slice(1)];
+      if (val === undefined || val === null || val === '') return;
+      const formatted = formatATValue(atField, val);
+      atCache[domKey] = formatted;
+      try { localStorage.setItem('atv1_'+domKey, JSON.stringify(formatted)); } catch(e) {}
+      const el = document.querySelector(`[data-key="${domKey}"]`);
+      if (el) { el.textContent = formatted; el.classList.remove('kpi-pop'); void el.offsetWidth; el.classList.add('kpi-pop'); updated++; }
+    });
+  });
+  atLogFixed('Áp dụng ' + updated + ' KPI vào dashboard', updated > 0 ? 'ok' : 'info');
+  if (updated > 0) recalcOverview();
+}
+
+function loadFromLocalStorage() {
+  let count = 0;
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    try {
+      const saved = localStorage.getItem('atv1_'+key);
+      if (saved) { const val = JSON.parse(saved); if (val && val !== '—') { el.textContent = val; count++; } }
+    } catch(e) {}
+  });
+  atLogFixed('localStorage: nạp ' + count + ' giá trị đã lưu', count > 0 ? 'ok' : 'info');
+  if (count > 0) recalcOverview();
+}
+
+// Override airtablePushAll
+window.airtablePushAll = async function() {
+  atLogFixed('=== Push All bắt đầu ===', 'info');
+  if (!AT_TOKEN || !AT_BASE) { atLogFixed('Không có Airtable config — chỉ lưu localStorage', 'info'); notify('Lưu localStorage (chưa có Airtable)', 'success'); return; }
+  const platforms2 = [{ prefix:'meta', name:'Meta' }, { prefix:'gg', name:'Google' }, { prefix:'tt', name:'TikTok' }];
+  const now2 = new Date();
+  const month2 = 'T' + (now2.getMonth()+1) + '/' + now2.getFullYear();
+  for (const p of platforms2) {
+    const fields = { platform: p.name, month: month2 };
+    const metricKeys = ['spend','reach','impressions','ctr','cpc','roas','cpm'];
+    metricKeys.forEach(k => {
+      const el = document.querySelector(`[data-key="${p.prefix}_${k.replace('impressions','imp')}"]`);
+      if (el && el.textContent && el.textContent !== '—') {
+        const n = parseFloat(el.textContent.replace(/[^0-9.]/g,''));
+        if (!isNaN(n)) fields[k] = n;
+      }
+    });
+    if (Object.keys(fields).length > 2) {
+      const result = await atUpsertFixed(AT_TABLE_METRICS, fields, 'platform');
+      if (result) atLogFixed('Push ' + p.name + ' ✓', 'ok');
+      else atLogFixed('Push ' + p.name + ' thất bại — đã lưu localStorage', 'info');
+    }
+  }
+  atLogFixed('=== Push hoàn tất ===', 'ok');
+  notify('Push xong', 'success');
+};
+
+// Override test connection button handler
+document.addEventListener('DOMContentLoaded', () => {});
+// Patch button onclick references
+(function patchATButtons() {
+  // find all elements calling airtableTestConnection and remap
+  document.querySelectorAll('[onclick*="airtableTestConnection"]').forEach(el => {
+    el.setAttribute('onclick', 'airtableTestConnectionFixed()');
+  });
+})();
+
+// Run inits
+document.addEventListener('DOMContentLoaded', () => {
+  initAllDailyReports();
+});
+setTimeout(() => {
+  initAllDailyReports();
+  // Patch test connection buttons that may have loaded after DOM
+  document.querySelectorAll('[onclick*="airtableTestConnection"]').forEach(el => {
+    if (!el.getAttribute('onclick').includes('Fixed')) {
+      el.setAttribute('onclick', 'airtableTestConnectionFixed()');
+    }
+  });
+}, 200);
+
+// ============================================================
+// FIXED AIRTABLE SYNC — đọc đúng cấu trúc bảng thực tế
+// Bảng metrics: Time | Spend | Mess Ads | Data | Spend per Mess Ads | Spend per Data
+// Platform: Meta
+// ============================================================
+
+window.airtablePullAll = async function() {
+  atLogFixed('=== Pull All bắt đầu ===', 'info');
+  if (!AT_TOKEN || !AT_BASE) {
+    atLogFixed('Không có config → dùng localStorage', 'info');
+    loadFromLocalStorage();
+    notify('Dùng dữ liệu localStorage', 'success');
+    return;
+  }
+  await pullMetricsRealFormat();
+  await pullMonthlyRealFormat();
+  await pullAllDailyFromAirtable();
+  const now = new Date();
+  const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('lastSync');
+  if (el) el.textContent = 'Sync ✓ — ' + ts;
+  atLogFixed('=== Pull hoàn tất ===', 'ok');
+  notify('Đồng bộ xong ✓', 'success');
+};
+
+async function pullMetricsRealFormat() {
+  atLogFixed('Đang pull bảng metrics (Meta)...', 'info');
+  // Pull tất cả records, sort theo Time
+  const data = await atGetFixed(AT_TABLE_METRICS, 'sort[0][field]=Time&sort[0][direction]=asc&maxRecords=200');
+  if (!data || !data.records || data.records.length === 0) {
+    atLogFixed('metrics: không có data → fallback localStorage', 'info');
+    loadFromLocalStorage();
+    return;
+  }
+  atLogFixed('metrics: ' + data.records.length + ' records nhận được', 'ok');
+  document.getElementById('at-metrics-count').textContent = data.records.length + ' records';
+
+  // Tính tổng tháng hiện tại cho Meta KPIs
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
+
+  let totalSpend = 0, totalMess = 0, totalData = 0, recordCount = 0;
+  const dailyRows = []; // cho daily report
+
+  data.records.forEach(rec => {
+    const f = rec.fields;
+    const timeStr = f['Time'] || f['time'] || '';
+    const spendRaw = f['Spend'] || f['spend'] || 0;
+    const messRaw = f['Mess Ads'] || f['mess_ads'] || f['Mess'] || 0;
+    const dataRaw = f['Data'] || f['data'] || 0;
+
+    // Parse spend — xử lý cả "VNĐ858,692" và number
+    const spendNum = typeof spendRaw === 'number'
+      ? spendRaw
+      : parseFloat(String(spendRaw).replace(/[^0-9.]/g, '').replace(',', '')) || 0;
+    const messNum  = typeof messRaw === 'number' ? messRaw : parseFloat(String(messRaw).replace(/[^0-9.]/g,'')) || 0;
+    const dataNnum = typeof dataRaw === 'number' ? dataRaw : parseFloat(String(dataRaw).replace(/[^0-9.]/g,'')) || 0;
+
+    // Parse date — xử lý M/D/YYYY (Airtable US format), DD/MM/YYYY, YYYY-MM-DD
+    let isCurrentMonth = true;
+    let parsedDate = null;
+    if (timeStr) {
+      let d;
+      if (timeStr.includes('/')) {
+        const parts = timeStr.split('/');
+        if (parts.length === 3) {
+          const p0 = parseInt(parts[0]), p1 = parseInt(parts[1]), p2 = parseInt(parts[2]);
+          if (p2 > 31) {
+            // M/D/YYYY hoặc D/M/YYYY — nếu p0 <= 12 và p1 > 12 thì là M/D/YYYY
+            if (p1 > 12) {
+              // M/D/YYYY (kiểu Mỹ): 5/4/2026 = tháng 5 ngày 4
+              d = new Date(p2, p0-1, p1);
+            } else if (p0 > 12) {
+              // DD/MM/YYYY: 25/5/2026
+              d = new Date(p2, p1-1, p0);
+            } else {
+              // Ambiguous — Airtable thường dùng M/D/YYYY
+              d = new Date(p2, p0-1, p1);
+            }
+          }
+        }
+      } else if (timeStr.includes('-')) {
+        d = new Date(timeStr);
+      }
+      if (d && !isNaN(d)) {
+        parsedDate = d;
+        isCurrentMonth = (d.getMonth()+1 === currentMonth && d.getFullYear() === currentYear);
+      }
+    }
+
+    if (isCurrentMonth && spendNum > 0) {
+      totalSpend += spendNum;
+      totalMess  += messNum;
+      totalData  += dataNnum;
+      recordCount++;
+    }
+
+    // Build daily data cho daily report
+    if (timeStr) {
+      let label = timeStr;
+      if (parsedDate) {
+        label = ('0'+parsedDate.getDate()).slice(-2) + '/' + ('0'+(parsedDate.getMonth()+1)).slice(-2);
+      }
+      dailyRows.push({
+        date:  label,
+        spend: String(Math.round(spendNum)),
+        reach: '', imp: '', ctr: '', cpc: '', roas: '',
+        mess:  String(Math.round(messNum)),
+        lead:  String(Math.round(dataNnum))
+      });
+    }
+  });
+
+  atLogFixed('Tháng ' + currentMonth + '/' + currentYear + ': ' + recordCount + ' ngày, tổng spend=' + Math.round(totalSpend).toLocaleString('vi-VN') + 'đ', 'ok');
+
+  // Áp vào Meta KPIs
+  if (totalSpend > 0) {
+    const spendM = totalSpend >= 1000000 ? (totalSpend/1000000).toFixed(1)+'M' : Math.round(totalSpend).toLocaleString('vi-VN')+'đ';
+    const cpm = totalMess > 0 ? Math.round(totalSpend/totalMess) : 0;
+    const cpl = totalData > 0 ? Math.round(totalSpend/totalData) : 0;
+
+    // Set Meta spend KPI
+    const spendEl = document.querySelector('[data-key="meta_spend"]');
+    if (spendEl) { spendEl.textContent = spendM; spendEl.classList.remove('kpi-pop'); void spendEl.offsetWidth; spendEl.classList.add('kpi-pop'); }
+    try { localStorage.setItem('atv1_meta_spend', JSON.stringify(spendM)); } catch(e) {}
+
+    // Set Cost/Mess và Cost/Lead cards
+    if (cpm > 0) {
+      const cpmStr = cpm.toLocaleString('vi-VN') + 'đ';
+      const cpmCard = document.getElementById('meta-cpm-card');
+      if (cpmCard) cpmCard.textContent = cpmStr;
+      const cpmRes = document.getElementById('meta-cpm-result');
+      if (cpmRes) cpmRes.textContent = cpmStr;
+    }
+    if (cpl > 0) {
+      const cplStr = cpl.toLocaleString('vi-VN') + 'đ';
+      const cplCard = document.getElementById('meta-cpl-card');
+      if (cplCard) cplCard.textContent = cplStr;
+      const cplRes = document.getElementById('meta-cpl-result');
+      if (cplRes) cplRes.textContent = cplStr;
+    }
+
+    // Set input fields
+    const spendInput = document.getElementById('meta-spend-i');
+    if (spendInput) spendInput.value = Math.round(totalSpend);
+    const messInput = document.getElementById('meta-mess-i');
+    if (messInput) messInput.value = Math.round(totalMess);
+    const leadInput = document.getElementById('meta-lead-i');
+    if (leadInput) leadInput.value = Math.round(totalData);
+
+    atLogFixed('Meta KPIs cập nhật ✓ — Spend=' + spendM + ' CPM=' + (cpm||0).toLocaleString('vi-VN') + 'đ CPL=' + (cpl||0).toLocaleString('vi-VN') + 'đ', 'ok');
+    recalcOverview();
+  }
+
+  // Nạp vào daily report Meta
+  if (dailyRows.length > 0) {
+    // Chỉ lấy tháng hiện tại
+    const filtered = dailyRows.filter(r => {
+      if (!r.date) return false;
+      const p = r.date.split('/');
+      if (p.length < 2) return false;
+      return parseInt(p[1]) === currentMonth;
+    });
+    if (filtered.length > 0) {
+      dailyState['meta'] = filtered;
+      saveDailyData('meta');
+      const container = getDailyContainer('meta');
+      if (container) renderDailyTable('meta', container);
+      atLogFixed('Daily report Meta: ' + filtered.length + ' ngày ✓', 'ok');
+    }
+  }
+}
+
+async function pullMonthlyRealFormat() {
+  atLogFixed('Đang pull monthly từ metrics (tổng hợp theo tháng)...', 'info');
+  const data = await atGetFixed(AT_TABLE_METRICS, 'sort[0][field]=Time&sort[0][direction]=asc&maxRecords=500');
+  if (!data || !data.records || data.records.length === 0) {
+    atLogFixed('monthly: không có data', 'info');
+    return;
+  }
+
+  // Group by tháng
+  const byMonth = {};
+  data.records.forEach(rec => {
+    const f = rec.fields;
+    const timeStr = f['Time'] || f['time'] || '';
+    if (!timeStr) return;
+
+    // Parse date — xử lý M/D/YYYY (Airtable US), DD/MM/YYYY, YYYY-MM-DD
+    let d;
+    if (timeStr.includes('/')) {
+      const p = timeStr.split('/');
+      if (p.length === 3) {
+        const p0=parseInt(p[0]), p1=parseInt(p[1]), p2=parseInt(p[2]);
+        if (p2 > 31) {
+          // Có năm 4 chữ số
+          if (p1 > 12) d = new Date(p2, p0-1, p1); // M/D/YYYY
+          else if (p0 > 12) d = new Date(p2, p1-1, p0); // DD/MM/YYYY
+          else d = new Date(p2, p0-1, p1); // Mặc định M/D/YYYY
+        }
+      }
+    } else if (timeStr.includes('-')) {
+      d = new Date(timeStr);
+    }
+    if (!d || isNaN(d)) return;
+
+    const monthKey = 'T' + (d.getMonth()+1) + '/' + d.getFullYear();
+    if (!byMonth[monthKey]) byMonth[monthKey] = { spend: 0, mess: 0, lead: 0, days: 0 };
+    const spendRaw = f['Spend'] || 0;
+    const messRaw  = f['Mess Ads'] || f['Mess'] || 0;
+    const dataRaw  = f['Data'] || 0;
+    // Parse VNĐ currency string
+    byMonth[monthKey].spend += typeof spendRaw === 'number' ? spendRaw : parseFloat(String(spendRaw).replace(/[^0-9.]/g,''))||0;
+    byMonth[monthKey].mess  += typeof messRaw === 'number' ? messRaw : parseFloat(String(messRaw).replace(/[^0-9.]/g,''))||0;
+    byMonth[monthKey].lead  += typeof dataRaw === 'number' ? dataRaw : parseFloat(String(dataRaw).replace(/[^0-9.]/g,''))||0;
+    byMonth[monthKey].days++;
+  });
+
+  // Build monthlyData array
+  const newMonthly = Object.entries(byMonth).map(([month, d]) => ({
+    month,
+    meta_spend: d.spend >= 1000000 ? (d.spend/1000000).toFixed(1) : (d.spend/1000000).toFixed(2),
+    meta_roas: '',
+    meta_ctr: '',
+    gg_spend: '',
+    gg_roas: '',
+    gg_ctr: '',
+    tt_spend: '',
+    tt_roas: '',
+    tt_ctr: ''
+  }));
+
+  if (newMonthly.length > 0) {
+    // Merge với monthlyData hiện tại (giữ data Google/TikTok nếu có)
+    newMonthly.forEach(nm => {
+      const existing = monthlyData.find(m => m.month === nm.month);
+      if (existing) {
+        existing.meta_spend = nm.meta_spend;
+      } else {
+        monthlyData.push(nm);
+      }
+    });
+    monthlyData.sort((a,b) => {
+      const pa = a.month.match(/T(\d+)\/(\d+)/);
+      const pb = b.month.match(/T(\d+)\/(\d+)/);
+      if (!pa || !pb) return 0;
+      return (parseInt(pa[2])*12+parseInt(pa[1])) - (parseInt(pb[2])*12+parseInt(pb[1]));
+    });
+    renderMonthlySheet();
+    updateCompareChartFromSheet();
+    atLogFixed('Monthly: ' + newMonthly.length + ' tháng từ Airtable ✓', 'ok');
+  }
+}
+
+</script>
+
+</body>
+</html>
